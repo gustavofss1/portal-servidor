@@ -109,6 +109,11 @@
           "description": "A prefeitura nunca se torna uma base de guerra, mesmo que o prefeito ponha  lançador de mísseis,  e caso o mesmo faça isso, ele é punido pela moderação"
         }
       ]
+    },
+    {
+      "id": "cat-1796743993082",
+      "name": "Geral",
+      "rules": []
     }
   ]
 }
