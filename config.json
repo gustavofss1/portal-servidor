@@ -93,6 +93,22 @@
           "description": "Pode vender a matéria-prima para fabricação de mísseis, base de lançamento e outros, mas não mísseis prontos e fabricador de míssil, caso contrário é considerado uma base de guerra."
         }
       ]
+    },
+    {
+      "id": "cat-1796743660726",
+      "name": "Prefeito",
+      "rules": [
+        {
+          "id": "r-1796743774884",
+          "title": "Limites das leis",
+          "description": "A leis do prefeito nunca se sobre saem sobre as do servidor"
+        },
+        {
+          "id": "r-1796743647992",
+          "title": "Limites da prefeitura",
+          "description": "A prefeitura nunca se torna uma base de guerra, mesmo que o prefeito ponha  lançador de mísseis,  e caso o mesmo faça isso, ele é punido pela moderação"
+        }
+      ]
     }
   ]
 }
