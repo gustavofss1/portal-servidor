@@ -86,6 +86,11 @@
           "id": "r-1796741379036",
           "title": "Quanto pode lançar mísseis",
           "description": "Sua base de guerra deve ter uma barreira que determine o território dela, que pode ser atacado. Se o lançador de mísseis estiver fora da barreira, qualquer construção sua se torna uma base de guerra."
+        },
+        {
+          "id": "r-1796741735026",
+          "title": "Limites do comerciante",
+          "description": "Pode vender a matéria-prima para fabricação de mísseis, base de lançamento e outros, mas não mísseis prontos e fabricador de míssil, caso contrário é considerado uma base de guerra."
         }
       ]
     }
