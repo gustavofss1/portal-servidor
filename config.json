@@ -20,29 +20,7 @@
     "tutorialDescription": "Passo a passo rápido para importar o arquivo no Zalith Launcher 2 ou no Minecraft Java sem erro de versão."
   },
   "news": {
-    "bedrockUi": [
-      {
-        "id": "bui-1",
-        "version": "v1.6",
-        "date": "Atualização recente",
-        "title": "Inventário e menus adaptados para toque",
-        "summary": "Botões de craft rápido, barras maiores para tela de celular e leitura limpa das descrições de itens sem sair do visual Bedrock."
-      },
-      {
-        "id": "bui-2",
-        "version": "v1.5",
-        "date": "Novidade",
-        "title": "HUD compacto com coordenadas e armadura",
-        "summary": "Indicador discreto de posição, durabilidade do equipamento e efeitos ativos no canto da tela sem poluir a visão."
-      },
-      {
-        "id": "bui-3",
-        "version": "v1.4",
-        "date": "Ajuste visual",
-        "title": "Tela inicial e seleção de servidores unificadas",
-        "summary": "Menus com transição mais leve e menos consumo de memória no Android."
-      }
-    ],
+    "bedrockUi": [],
     "modEnergia": [
       {
         "id": "rel-1796738763672-e",
@@ -54,27 +32,6 @@
         "fileSize": "92.2 MB",
         "fileName": "create8-para-zalith.zip",
         "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/0.70.7/create8-para-zalith.zip"
-      },
-      {
-        "id": "eng-1",
-        "version": "v2.2",
-        "date": "Atualização recente",
-        "title": "Gerador térmico de cobre e cabos isolados",
-        "summary": "Nova linha de geração contínua usando minério de cobre, com distribuição por cabos de baixa perda para bases grandes."
-      },
-      {
-        "id": "eng-2",
-        "version": "v2.1",
-        "date": "Novidade",
-        "title": "Bateria modular e painel de consumo",
-        "summary": "Acumule energia excedente para manter máquinas ligadas à noite e acompanhe a carga direto no bloco."
-      },
-      {
-        "id": "eng-3",
-        "version": "v2.0",
-        "date": "Balanceamento",
-        "title": "Forno elétrico e triturador recalibrados",
-        "summary": "Consumo ajustado para progressão justa no multiplayer sem pesar no TPS do servidor."
       }
     ]
   },
