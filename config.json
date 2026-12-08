@@ -8,11 +8,11 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "v2.4",
-    "fileSize": "148 MB",
+    "version": "0.70.7",
+    "fileSize": "92.2 MB",
     "mcVersion": "Java 1.21.1",
-    "downloadUrl": "",
-    "fileName": "",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/0.70.7/create8-para-zalith.zip",
+    "fileName": "create8-para-zalith.zip",
     "downloadLabel": "Baixar Pacote de Mundo",
     "tutorialTitle": "Como instalar o pacote",
     "tutorialVideoUrl": "",
@@ -44,6 +44,17 @@
       }
     ],
     "modEnergia": [
+      {
+        "id": "rel-1796738763672-e",
+        "version": "0.70.7",
+        "date": "08/12/2026",
+        "title": "Atualização 0.70.7",
+        "summary": "Correções de bugs e desempenho.",
+        "bothMods": false,
+        "fileSize": "92.2 MB",
+        "fileName": "create8-para-zalith.zip",
+        "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/0.70.7/create8-para-zalith.zip"
+      },
       {
         "id": "eng-1",
         "version": "v2.2",
