@@ -61,5 +61,28 @@
     },
     "description": "Launcher moderno de Minecraft: Java Edition para Android, com suporte aos nossos mods, controles configuráveis na tela e renderização otimizada.",
     "securityTip": "Baixe sempre pelo canal oficial para evitar sites falsos cheios de anúncios."
-  }
+  },
+  "ruleCategories": [
+    {
+      "id": "cat-1796740317817",
+      "name": "Guerras",
+      "rules": [
+        {
+          "id": "r-1796740454614",
+          "title": "Proteção de casas",
+          "description": "Você não pode atacar uma construção civil, apenas bases de guerra, punível por quarentena ou perda de inventário. Construção com laçadores de contra-ataque não conta, mesmo que derrube seus mísseis que passem por perto."
+        },
+        {
+          "id": "r-1796740644070",
+          "title": "O que é uma construção civil",
+          "description": "Qualquer construção que não tenha lançador de misseis, não contribua com a produção de misseis  e nem alimente a mesma com energia é uma construção civil"
+        },
+        {
+          "id": "r-1796740984428",
+          "title": "O que é uma base de guerra",
+          "description": "Qualquer construção que tenha um lançador de  mísseis ou contribua para a produção e alimentação de energia para mísseis é considerada uma base de guerra, tornando-se passível de ataques. Ressalva-se se o material for comprado de um comércio de outro usuário."
+        }
+      ]
+    }
+  ]
 }
