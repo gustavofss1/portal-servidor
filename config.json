@@ -133,6 +133,11 @@
           "id": "r-1796744183298",
           "title": "Anti-lag e Anti-exploit",
           "description": "Não pode construir máquinas que derrubam o TPS, ou causem lags, ao várias maquinas em excesso de sobrecarregam o servidor"
+        },
+        {
+          "id": "r-1796749954635",
+          "title": "Brechas nas regras",
+          "description": "Tem regras que são obvias de entender, se ficar explicito para os amds que vc se aproveitou de uma brecha das regras, você vai sofrer com as consequências de qualquer jeito"
         }
       ]
     }
