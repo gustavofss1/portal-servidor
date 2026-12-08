@@ -506,9 +506,26 @@
               <button type="button" class="btn-clear-file" id="clear-pack-file-btn" hidden>Limpar</button>
             </div>
 
+            <!-- Assistente para arquivos grandes (até 2 GB) via GitHub Releases -->
+            <div class="release-helper-box">
+              <div class="release-helper-head">
+                <strong>Arquivo maior que 45 MB (até 2 GB)? Use o GitHub Releases</strong>
+                <span class="admin-help-text">Download direto, grátis, rápido e sem bloqueio de vírus.</span>
+              </div>
+              <div class="release-helper-actions">
+                <button type="button" class="btn btn-slate btn-sm" id="open-gh-release-btn">
+                  1. Subir arquivo no GitHub (até 2 GB)
+                </button>
+                <button type="button" class="btn btn-verdigris btn-sm" id="fetch-gh-release-btn">
+                  2. Puxar arquivo enviado automaticamente
+                </button>
+              </div>
+              <p class="admin-help-text" id="release-fetch-status" hidden></p>
+            </div>
+
             <label class="field">
-              <span>Ou cole um link externo (Google Drive, MediaFire, GitHub Releases — para arquivos maiores que 45 MB)</span>
-              <input type="url" id="edit-world-download-url" placeholder="https://drive.google.com/..." />
+              <span>Link de download do Pacote de Mundo (preenchido automaticamente acima ou cole qualquer link)</span>
+              <input type="url" id="edit-world-download-url" placeholder="https://github.com/.../releases/download/..." />
             </label>
 
             <!-- Escolha de categoria: Bedrock UI / Mod Energia / Os 2 -->

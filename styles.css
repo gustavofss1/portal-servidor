@@ -1611,6 +1611,30 @@ a {
   background: var(--redstone-tint);
 }
 
+.release-helper-box {
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(46, 184, 138, 0.28);
+  background: rgba(46, 184, 138, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.release-helper-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.87rem;
+  color: var(--ink-chalk);
+}
+
+.release-helper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* 3-way mod selector: Bedrock UI / Mod Energia / Os 2 */
 .mod-choice-group {
   display: grid;

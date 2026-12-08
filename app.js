@@ -1765,6 +1765,86 @@
       updatePackDropzoneUI();
     });
 
+    // Assistente GitHub Releases (arquivos até 2 GB, sem aviso de vírus)
+    $('open-gh-release-btn').addEventListener('click', () => {
+      const owner = $('admin-gh-owner').value.trim() || state.config.site.githubOwner || 'gustavofss1';
+      const repo = $('admin-gh-repo').value.trim() || state.config.site.githubRepo || 'portal-servidor';
+      const ver = $('release-version-input').value.trim();
+      const params = new URLSearchParams();
+      if (ver) {
+        params.set('tag', ver);
+        params.set('title', `Pacote de Mundo ${ver}`);
+      }
+      const url = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/new${params.toString() ? `?${params.toString()}` : ''}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+
+      const st = $('release-fetch-status');
+      st.className = 'admin-help-text';
+      st.textContent =
+        'Arraste seu arquivo lá no GitHub em "Attach binaries", clique em "Publish release", depois volte aqui e clique no botão 2.';
+      st.hidden = false;
+    });
+
+    $('fetch-gh-release-btn').addEventListener('click', async () => {
+      const owner = $('admin-gh-owner').value.trim() || state.config.site.githubOwner || 'gustavofss1';
+      const repo = $('admin-gh-repo').value.trim() || state.config.site.githubRepo || 'portal-servidor';
+      const token = $('admin-gh-token').value.trim() || getSavedToken();
+      const st = $('release-fetch-status');
+      const btn = $('fetch-gh-release-btn');
+
+      btn.disabled = true;
+      st.hidden = false;
+      st.className = 'admin-help-text';
+      st.textContent = 'Procurando o último arquivo publicado no GitHub Releases…';
+
+      try {
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+
+        const res = await fetch(
+          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases?per_page=10`,
+          { headers, cache: 'no-store' }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const releases = await res.json();
+        const found = Array.isArray(releases)
+          ? releases.find((r) => Array.isArray(r.assets) && r.assets.length > 0)
+          : null;
+
+        if (!found) {
+          st.className = 'admin-help-text is-err';
+          st.textContent =
+            'Nenhum arquivo encontrado em Releases ainda. Clique no botão 1, anexe o arquivo lá e clique em "Publish release" primeiro.';
+          return;
+        }
+
+        const asset = found.assets[0];
+        const sizeStr = formatFileSize(asset.size);
+
+        // Limpa eventual arquivo local > 45 MB selecionado antes
+        state.pendingFiles.pack = null;
+        packInput.value = '';
+        updatePackDropzoneUI();
+
+        $('edit-world-download-url').value = asset.browser_download_url;
+        if (sizeStr) $('edit-world-size').value = sizeStr;
+        if (!$('release-version-input').value.trim() && found.tag_name) {
+          $('release-version-input').value = found.tag_name;
+        }
+        state.draftConfig.worldPack.fileName = asset.name;
+
+        st.className = 'admin-help-text is-ok';
+        st.textContent = `Encontrado: "${asset.name}" (${sizeStr}) — link preenchido automaticamente! Agora escolha Bedrock UI / Mod Energia / Os 2, escreva o que mudou e clique em "Salvar e publicar no site".`;
+        showToast(`Arquivo ${asset.name} (${sizeStr}) puxado do GitHub!`);
+      } catch (err) {
+        st.className = 'admin-help-text is-err';
+        st.textContent = `Não foi possível consultar o GitHub Releases (${err.message}).`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     // Adicionar atualização ao histórico
     $('add-release-draft-btn').addEventListener('click', () => {
       if (applyPendingReleaseToDraft({ requireFields: true })) {
