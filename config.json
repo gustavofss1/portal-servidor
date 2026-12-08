@@ -1,0 +1,96 @@
+{
+  "site": {
+    "name": "Forja & Núcleo",
+    "subtitle": "Portal oficial do servidor",
+    "githubOwner": "gustavofss1",
+    "githubRepo": "portal-servidor",
+    "githubBranch": "main"
+  },
+  "worldPack": {
+    "title": "Pacote de Mundo",
+    "description": "Conjunto completo pronto para jogar no servidor, reunindo a interface redesenhada do Bedrock UI e toda a linha industrial do Mod Energia com configurações já ajustadas para celular e PC.",
+    "version": "v2.4",
+    "fileSize": "148 MB",
+    "mcVersion": "Java 1.21.1",
+    "downloadUrl": "",
+    "downloadLabel": "Baixar Pacote de Mundo",
+    "tutorialTitle": "Como instalar o pacote",
+    "tutorialDescription": "Passo a passo rápido para importar o arquivo no Zalith Launcher 2 ou no Minecraft Java sem erro de versão.",
+    "tutorialVideoUrl": ""
+  },
+  "news": {
+    "bedrockUi": [
+      {
+        "id": "bui-1",
+        "version": "v1.6",
+        "date": "Atualização recente",
+        "title": "Inventário e menus adaptados para toque",
+        "summary": "Botões de craft rápido, barras maiores para tela de celular e leitura limpa das descrições de itens sem sair do visual Bedrock."
+      },
+      {
+        "id": "bui-2",
+        "version": "v1.5",
+        "date": "Novidade",
+        "title": "HUD compacto com coordenadas e armadura",
+        "summary": "Indicador discreto de posição, durabilidade do equipamento e efeitos ativos no canto da tela sem poluir a visão."
+      },
+      {
+        "id": "bui-3",
+        "version": "v1.4",
+        "date": "Ajuste visual",
+        "title": "Tela inicial e seleção de servidores unificadas",
+        "summary": "Menus com transição mais leve e menos consumo de memória no Android."
+      }
+    ],
+    "modEnergia": [
+      {
+        "id": "eng-1",
+        "version": "v2.2",
+        "date": "Atualização recente",
+        "title": "Gerador térmico de cobre e cabos isolados",
+        "summary": "Nova linha de geração contínua usando minério de cobre, com distribuição por cabos de baixa perda para bases grandes."
+      },
+      {
+        "id": "eng-2",
+        "version": "v2.1",
+        "date": "Novidade",
+        "title": "Bateria modular e painel de consumo",
+        "summary": "Acumule energia excedente para manter máquinas ligadas à noite e acompanhe a carga direto no bloco."
+      },
+      {
+        "id": "eng-3",
+        "version": "v2.0",
+        "date": "Balanceamento",
+        "title": "Forno elétrico e triturador recalibrados",
+        "summary": "Consumo ajustado para progressão justa no multiplayer sem pesar no TPS do servidor."
+      }
+    ]
+  },
+  "server": {
+    "accessKey": "jogar.seuservidor.exemplo.com",
+    "statusAddress": "",
+    "edition": "java",
+    "accessHint": "Copie a chave acima e cole no campo de endereço do servidor dentro do Minecraft Java.",
+    "offlineNoticeTitle": "Aviso do servidor",
+    "offlineNotice": "O servidor está pausado no momento para manutenção e testes dos mods. Assim que voltar a ficar online, o status acima muda automaticamente.",
+    "alwaysShowNotice": false,
+    "noticeUpdatedAt": ""
+  },
+  "zalith": {
+    "title": "Zalith Launcher 2",
+    "description": "Launcher moderno de Minecraft: Java Edition para Android, com suporte aos nossos mods, controles configuráveis na tela e renderização otimizada.",
+    "officialUrl": "https://github.com/ZalithLauncher/ZalithLauncher2/releases",
+    "officialButtonLabel": "Abrir site oficial do Zalith Launcher 2",
+    "securityTip": "Baixe sempre pelo canal oficial para evitar sites falsos cheios de anúncios.",
+    "downloadTutorial": {
+      "title": "Como baixar o Zalith Launcher 2",
+      "description": "Qual versão do APK escolher no site oficial e como instalar com segurança no seu Android.",
+      "videoUrl": ""
+    },
+    "setupTutorial": {
+      "title": "Como configurar o Zalith Launcher 2",
+      "description": "Configuração recomendada de memória RAM, renderizador gráfico e importação do Pacote de Mundo.",
+      "videoUrl": ""
+    }
+  }
+}
