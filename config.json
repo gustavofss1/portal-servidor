@@ -64,6 +64,22 @@
   },
   "ruleCategories": [
     {
+      "id": "cat-1796743993082",
+      "name": "Geral",
+      "rules": [
+        {
+          "id": "r-1796744183298",
+          "title": "Anti-lag e Anti-exploit",
+          "description": "Não pode construir máquinas que derrubam o TPS, ou causem lags, ao várias maquinas em excesso de sobrecarregam o servidor"
+        },
+        {
+          "id": "r-1796749954635",
+          "title": "Brechas nas regras",
+          "description": "Tem regras que são obvias de entender, se ficar explicito para os amds que vc se aproveitou de uma brecha das regras, você vai sofrer com as consequências de qualquer jeito"
+        }
+      ]
+    },
+    {
       "id": "cat-1796740317817",
       "name": "Guerras",
       "rules": [
@@ -122,22 +138,6 @@
           "id": "r-1796744913304",
           "title": "Invasão",
           "description": "A prefeitura pode ser invadida pela população, mas não destruída, só se o prefeito se trancar e precisa quebrar parede pra entrar"
-        }
-      ]
-    },
-    {
-      "id": "cat-1796743993082",
-      "name": "Geral",
-      "rules": [
-        {
-          "id": "r-1796744183298",
-          "title": "Anti-lag e Anti-exploit",
-          "description": "Não pode construir máquinas que derrubam o TPS, ou causem lags, ao várias maquinas em excesso de sobrecarregam o servidor"
-        },
-        {
-          "id": "r-1796749954635",
-          "title": "Brechas nas regras",
-          "description": "Tem regras que são obvias de entender, se ficar explicito para os amds que vc se aproveitou de uma brecha das regras, você vai sofrer com as consequências de qualquer jeito"
         }
       ]
     }
