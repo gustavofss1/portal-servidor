@@ -113,7 +113,13 @@
     {
       "id": "cat-1796743993082",
       "name": "Geral",
-      "rules": []
+      "rules": [
+        {
+          "id": "r-1796744183298",
+          "title": "Anti-lag e Anti-exploit",
+          "description": "Não pode construir máquinas que derrubam o TPS, ou causem lags, ao várias maquinas em excesso de sobrecarregam o servidor"
+        }
+      ]
     }
   ]
 }
