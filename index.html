@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121619'/%3E%3Cpolygon points='16,4 27,10.5 27,21.5 16,28 5,21.5 5,10.5' fill='%231E262C' stroke='%23E07A2F' stroke-width='2'/%3E%3Cpolygon points='16,4 27,10.5 16,16.5 5,10.5' fill='%23E07A2F' fill-opacity='0.28'/%3E%3Cpolygon points='16,16.5 27,10.5 27,21.5 16,28' fill='%232EB88A' fill-opacity='0.35'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <div class="site-shell">
@@ -437,80 +437,126 @@
           <button type="button" class="admin-subtab" data-admin-tab="historico">Histórico</button>
         </div>
 
-        <!-- ABA 1: PACOTE DE MUNDO -->
+        <!-- ABA 1: PACOTE DE MUNDO & VERSÃO DOS MODS -->
         <div class="admin-pane is-active" id="admin-pane-pacote">
-          <div class="upload-dropzone" id="pack-dropzone">
-            <input
-              type="file"
-              id="upload-pack-file"
-              class="upload-file-input"
-              accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
-            />
-            <label for="upload-pack-file" class="upload-dropzone-label">
-              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 16V5M12 5L7.5 9.5M12 5L16.5 9.5M4 18.5H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span class="upload-dropzone-title" id="pack-file-label">Enviar arquivo (até 45 MB)</span>
-              <span class="upload-dropzone-sub" id="pack-file-meta" hidden></span>
-            </label>
-            <button type="button" class="btn-clear-file" id="clear-pack-file-btn" hidden>Limpar</button>
-          </div>
+          <div class="creator-card">
+            <span class="admin-group-title">Pacote de Mundo</span>
 
-          <div class="release-helper-actions">
-            <a
-              href="https://github.com/gustavofss1/portal-servidor/releases/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-slate btn-sm"
-              id="open-gh-release-btn"
-            >
-              1. GitHub Releases (até 2 GB)
-            </a>
-            <button type="button" class="btn btn-verdigris btn-sm" id="fetch-gh-release-btn">
-              2. Puxar último arquivo
-            </button>
-          </div>
-          <p class="admin-help-text" id="release-fetch-status" hidden></p>
+            <div class="upload-dropzone" id="pack-dropzone">
+              <input
+                type="file"
+                id="upload-pack-file"
+                class="upload-file-input"
+                accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
+              />
+              <label for="upload-pack-file" class="upload-dropzone-label">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5M12 5L7.5 9.5M12 5L16.5 9.5M4 18.5H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="upload-dropzone-title" id="pack-file-label">Enviar arquivo (até 45 MB)</span>
+                <span class="upload-dropzone-sub" id="pack-file-meta" hidden></span>
+              </label>
+              <button type="button" class="btn-clear-file" id="clear-pack-file-btn" hidden>Limpar</button>
+            </div>
 
-          <label class="field">
-            <span>Link de download</span>
-            <input type="url" id="edit-world-download-url" placeholder="https://..." />
-          </label>
+            <div class="release-helper-actions">
+              <a
+                href="https://github.com/gustavofss1/portal-servidor/releases/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-slate btn-sm"
+                id="open-gh-release-btn"
+              >
+                1. GitHub Releases (até 2 GB)
+              </a>
+              <button type="button" class="btn btn-verdigris btn-sm" id="fetch-gh-release-btn">
+                2. Puxar último arquivo
+              </button>
+            </div>
+            <p class="admin-help-text" id="release-fetch-status" hidden></p>
 
-          <div class="mod-choice-group" role="radiogroup" aria-label="Categoria">
-            <label class="mod-choice mod-choice-bedrock">
-              <input type="radio" name="release-mod-target" value="bedrockUi" />
-              <span>Bedrock UI</span>
-            </label>
-            <label class="mod-choice mod-choice-energia">
-              <input type="radio" name="release-mod-target" value="modEnergia" />
-              <span>Mod Energia</span>
-            </label>
-            <label class="mod-choice mod-choice-both">
-              <input type="radio" name="release-mod-target" value="both" checked />
-              <span>Os 2</span>
-            </label>
-          </div>
-
-          <div class="form-grid-3">
             <label class="field">
-              <span>Versão</span>
-              <input type="text" id="release-version-input" placeholder="v2.5" />
+              <span>Link de download</span>
+              <input type="url" id="edit-world-download-url" placeholder="https://..." />
             </label>
-            <label class="field">
-              <span>Minecraft</span>
-              <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
-            </label>
-            <label class="field">
-              <span>Tamanho</span>
-              <input type="text" id="edit-world-size" placeholder="92 MB" />
-            </label>
+
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Versão do pacote</span>
+                <input type="text" id="edit-world-version" placeholder="v2.5" />
+              </label>
+              <label class="field">
+                <span>Minecraft</span>
+                <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
+              </label>
+              <label class="field">
+                <span>Tamanho</span>
+                <input type="text" id="edit-world-size" placeholder="92 MB" />
+              </label>
+            </div>
           </div>
 
-          <label class="field">
-            <span>O que mudou</span>
-            <textarea id="release-changelog-input" rows="3" placeholder="Novidades desta versão..."></textarea>
-          </label>
+          <!-- Versão / Novidade dos Mods (independente de lançar pacote novo) -->
+          <div class="creator-card">
+            <span class="admin-group-title">Versão dos Mods</span>
+
+            <div class="mod-choice-group" role="radiogroup" aria-label="Escolher mod">
+              <label class="mod-choice mod-choice-bedrock">
+                <input type="radio" name="release-mod-target" value="bedrockUi" />
+                <span>Bedrock UI</span>
+              </label>
+              <label class="mod-choice mod-choice-energia">
+                <input type="radio" name="release-mod-target" value="modEnergia" />
+                <span>Mod Energia</span>
+              </label>
+              <label class="mod-choice mod-choice-both">
+                <input type="radio" name="release-mod-target" value="both" checked />
+                <span>Os 2</span>
+              </label>
+            </div>
+
+            <div class="mod-entry-card mod-entry-bedrock" id="mod-form-bedrock">
+              <span class="mod-entry-tag mod-tag-bedrock">Bedrock UI</span>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Versão</span>
+                  <input type="text" id="mod-bedrock-version" placeholder="v1.7" />
+                </label>
+                <label class="field">
+                  <span>Título</span>
+                  <input type="text" id="mod-bedrock-title" placeholder="Título da novidade" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Descrição</span>
+                <textarea id="mod-bedrock-desc" rows="2" placeholder="O que mudou no Bedrock UI..."></textarea>
+              </label>
+            </div>
+
+            <div class="mod-entry-card mod-entry-energia" id="mod-form-energia">
+              <span class="mod-entry-tag mod-tag-energia">Mod Energia</span>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Versão</span>
+                  <input type="text" id="mod-energia-version" placeholder="v2.3" />
+                </label>
+                <label class="field">
+                  <span>Título</span>
+                  <input type="text" id="mod-energia-title" placeholder="Título da novidade" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Descrição</span>
+                <textarea id="mod-energia-desc" rows="2" placeholder="O que mudou no Mod Energia..."></textarea>
+              </label>
+            </div>
+
+            <div>
+              <button type="button" class="btn btn-verdigris btn-sm" id="add-mod-news-btn">
+                Adicionar ao histórico
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- ABA 2: VÍDEOS -->
@@ -668,6 +714,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=9" defer></script>
 </body>
 </html>

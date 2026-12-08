@@ -590,11 +590,23 @@
         meta.appendChild(dt);
       }
 
-      const summary = document.createElement('p');
-      summary.className = 'news-entry-summary';
-      summary.textContent = item.summary || item.title || '';
+      const hasCustomTitle =
+        Boolean(item.title) && item.title.trim() !== `Atualização ${(item.version || '').trim()}`;
+      if (hasCustomTitle) {
+        const heading = document.createElement('h4');
+        heading.className = 'news-entry-title';
+        heading.textContent = item.title;
+        article.append(meta, heading);
+      } else {
+        article.append(meta);
+      }
 
-      article.append(meta, summary);
+      if (item.summary) {
+        const summary = document.createElement('p');
+        summary.className = 'news-entry-summary';
+        summary.textContent = item.summary;
+        article.append(summary);
+      }
 
       if (isSafeDownloadUrl(item.downloadUrl)) {
         const foot = document.createElement('div');
@@ -1054,10 +1066,17 @@
 
     $('edit-world-download-url').value =
       cfg.worldPack.downloadUrl && !cfg.worldPack.downloadUrl.startsWith('blob:') ? cfg.worldPack.downloadUrl : '';
+    $('edit-world-version').value = cfg.worldPack.version || '';
     $('edit-world-mc').value = cfg.worldPack.mcVersion || '';
     $('edit-world-size').value = cfg.worldPack.fileSize || '';
-    $('release-version-input').value = '';
-    $('release-changelog-input').value = '';
+    $('mod-bedrock-version').value = '';
+    $('mod-bedrock-title').value = '';
+    $('mod-bedrock-desc').value = '';
+    $('mod-energia-version').value = '';
+    $('mod-energia-title').value = '';
+    $('mod-energia-desc').value = '';
+    state.packTouched = false;
+    updateModFormsVisibility();
 
     $('edit-world-video').value =
       cfg.worldPack.tutorialVideoUrl && !cfg.worldPack.tutorialVideoUrl.startsWith('blob:')
@@ -1488,48 +1507,97 @@
     return checked ? checked.value : 'both';
   }
 
-  function applyPendingReleaseToDraft() {
-    const version = $('release-version-input').value.trim();
-    const changelog = $('release-changelog-input').value.trim();
+  function updateModFormsVisibility() {
     const target = getSelectedModTarget();
+    const bForm = $('mod-form-bedrock');
+    const eForm = $('mod-form-energia');
+    if (bForm) bForm.hidden = target === 'modEnergia';
+    if (eForm) eForm.hidden = target === 'bedrockUi';
+  }
+
+  function applyPendingReleaseToDraft(requireAtLeastOne = false) {
+    const target = getSelectedModTarget();
+    const needBedrock = target === 'bedrockUi' || target === 'both';
+    const needEnergia = target === 'modEnergia' || target === 'both';
+
+    const bVer = $('mod-bedrock-version').value.trim();
+    const bTitle = $('mod-bedrock-title').value.trim();
+    const bDesc = $('mod-bedrock-desc').value.trim();
+    const bAny = Boolean(bVer || bTitle || bDesc);
+
+    const eVer = $('mod-energia-version').value.trim();
+    const eTitle = $('mod-energia-title').value.trim();
+    const eDesc = $('mod-energia-desc').value.trim();
+    const eAny = Boolean(eVer || eTitle || eDesc);
+
+    const hasAnyInput = (needBedrock && bAny) || (needEnergia && eAny);
+    if (!hasAnyInput) {
+      if (requireAtLeastOne) {
+        setAdminFeedback('Preencha versão, título ou descrição do mod.', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    if (needBedrock) {
+      if (!bVer || (!bTitle && !bDesc)) {
+        setAdminFeedback('Preencha Versão e Título/Descrição do Bedrock UI.', 'error');
+        return false;
+      }
+    }
+
+    if (needEnergia) {
+      if (!eVer || (!eTitle && !eDesc)) {
+        setAdminFeedback('Preencha Versão e Título/Descrição do Mod Energia.', 'error');
+        return false;
+      }
+    }
+
+    // Só vincula link de download no histórico se realmente estiver lançando um pacote novo
     const packFile = state.pendingFiles.pack;
-    const externalUrl = $('edit-world-download-url').value.trim();
+    const typedUrl = $('edit-world-download-url').value.trim();
+    const prevSavedUrl = (state.config.worldPack.downloadUrl || '').trim();
+    const isNewPack = Boolean(packFile || state.packTouched || (typedUrl && typedUrl !== prevSavedUrl));
     const sizeText = $('edit-world-size').value.trim() || (packFile ? formatFileSize(packFile.size) : '');
+    const dateStr = formatDatePT();
+    const nowId = Date.now();
 
-    if (!version && !changelog) return true;
-
-    if (!version || !changelog) {
-      setAdminFeedback('Preencha Versão e O que mudou.', 'error');
-      return false;
+    if (needBedrock) {
+      state.draftConfig.news.bedrockUi.unshift({
+        id: `rel-${nowId}-b`,
+        version: bVer,
+        date: dateStr,
+        title: bTitle,
+        summary: bDesc,
+        bothMods: target === 'both',
+        fileSize: isNewPack ? sizeText : '',
+        fileName: isNewPack ? (packFile ? packFile.name : state.draftConfig.worldPack.fileName || '') : '',
+        downloadUrl: isNewPack && !packFile ? typedUrl : '',
+        _attachPackUpload: Boolean(packFile),
+      });
     }
 
-    const entryBase = {
-      id: `rel-${Date.now()}`,
-      version,
-      date: formatDatePT(),
-      title: `Atualização ${version}`,
-      summary: changelog,
-      bothMods: target === 'both',
-      fileSize: sizeText,
-      fileName: packFile ? packFile.name : state.draftConfig.worldPack.fileName || '',
-      downloadUrl: externalUrl || '',
-      _attachPackUpload: Boolean(packFile),
-    };
-
-    if (target === 'bedrockUi' || target === 'both') {
-      state.draftConfig.news.bedrockUi.unshift({ ...entryBase, id: `${entryBase.id}-b` });
-    }
-    if (target === 'modEnergia' || target === 'both') {
-      state.draftConfig.news.modEnergia.unshift({ ...entryBase, id: `${entryBase.id}-e` });
+    if (needEnergia) {
+      state.draftConfig.news.modEnergia.unshift({
+        id: `rel-${nowId}-e`,
+        version: eVer,
+        date: dateStr,
+        title: eTitle,
+        summary: eDesc,
+        bothMods: target === 'both',
+        fileSize: isNewPack ? sizeText : '',
+        fileName: isNewPack ? (packFile ? packFile.name : state.draftConfig.worldPack.fileName || '') : '',
+        downloadUrl: isNewPack && !packFile ? typedUrl : '',
+        _attachPackUpload: Boolean(packFile),
+      });
     }
 
-    state.draftConfig.worldPack.version = version;
-    if (sizeText) state.draftConfig.worldPack.fileSize = sizeText;
-    if (externalUrl) state.draftConfig.worldPack.downloadUrl = externalUrl;
-    if (packFile) state.draftConfig.worldPack.fileName = packFile.name;
-
-    $('release-version-input').value = '';
-    $('release-changelog-input').value = '';
+    $('mod-bedrock-version').value = '';
+    $('mod-bedrock-title').value = '';
+    $('mod-bedrock-desc').value = '';
+    $('mod-energia-version').value = '';
+    $('mod-energia-title').value = '';
+    $('mod-energia-desc').value = '';
     renderAdminNewsLists();
     return true;
   }
@@ -1575,6 +1643,8 @@
 
     const typedDownloadUrl = $('edit-world-download-url').value.trim();
     if (typedDownloadUrl) cfg.worldPack.downloadUrl = typedDownloadUrl;
+    const typedPackVersion = $('edit-world-version').value.trim();
+    if (typedPackVersion) cfg.worldPack.version = typedPackVersion;
     const typedSize = $('edit-world-size').value.trim();
     if (typedSize) cfg.worldPack.fileSize = typedSize;
     cfg.worldPack.mcVersion = $('edit-world-mc').value.trim();
@@ -1947,7 +2017,7 @@
     $('open-gh-release-btn').addEventListener('click', () => {
       const owner = $('admin-gh-owner').value.trim() || state.config.site.githubOwner || 'gustavofss1';
       const repo = $('admin-gh-repo').value.trim() || state.config.site.githubRepo || 'portal-servidor';
-      const ver = $('release-version-input').value.trim();
+      const ver = $('edit-world-version').value.trim();
       const params = new URLSearchParams();
       if (ver) {
         params.set('tag', ver);
@@ -1998,10 +2068,11 @@
 
         $('edit-world-download-url').value = asset.browser_download_url;
         if (sizeStr) $('edit-world-size').value = sizeStr;
-        if (!$('release-version-input').value.trim() && found.tag_name) {
-          $('release-version-input').value = found.tag_name;
+        if (found.tag_name) {
+          $('edit-world-version').value = found.tag_name;
         }
         state.draftConfig.worldPack.fileName = asset.name;
+        state.packTouched = true;
 
         st.className = 'admin-help-text is-ok';
         st.textContent = `Carregado: ${asset.name} (${sizeStr})`;
@@ -2011,6 +2082,18 @@
         st.textContent = `Erro ao buscar (${err.message}).`;
       } finally {
         btn.disabled = false;
+      }
+    });
+
+    // Seletor Bedrock UI / Mod Energia / Os 2 + botão Adicionar ao histórico
+    document.querySelectorAll('input[name="release-mod-target"]').forEach((radio) => {
+      radio.addEventListener('change', updateModFormsVisibility);
+    });
+
+    $('add-mod-news-btn').addEventListener('click', () => {
+      if (applyPendingReleaseToDraft(true)) {
+        setAdminFeedback('Adicionado ao histórico! Clique em "Salvar e publicar".', 'success');
+        showToast('Adicionado ao histórico!');
       }
     });
 
