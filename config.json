@@ -8,10 +8,10 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "0.70.7",
+    "version": "11",
     "fileSize": "92.2 MB",
     "mcVersion": "Java 1.21.1",
-    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/0.70.7/create8-para-zalith.zip",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/tag/0.73",
     "fileName": "create8-para-zalith.zip",
     "downloadLabel": "Baixar Pacote de Mundo",
     "tutorialTitle": "Como instalar o pacote",
@@ -20,8 +20,31 @@
     "tutorialDescription": "Passo a passo rápido para importar o arquivo no Zalith Launcher 2 ou no Minecraft Java sem erro de versão."
   },
   "news": {
-    "bedrockUi": [],
+    "bedrockUi": [
+      {
+        "id": "rel-1796762926562-b",
+        "version": "1.7",
+        "date": "08/12/2026",
+        "title": "Teclado",
+        "summary": "Criado um teclado virtual adaptado.",
+        "bothMods": true,
+        "fileSize": "92.2 MB",
+        "fileName": "create8-para-zalith.zip",
+        "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/tag/0.73"
+      }
+    ],
     "modEnergia": [
+      {
+        "id": "rel-1796762926562-e",
+        "version": "0.73.0",
+        "date": "08/12/2026",
+        "title": "Moderação e prefeitura",
+        "summary": "Nova mesa de leis;\nNovo app do gov;\nSistema automatizado de punição;\nRegras para uso mísseis;\nReformulação da mesa do prefeito.",
+        "bothMods": true,
+        "fileSize": "92.2 MB",
+        "fileName": "create8-para-zalith.zip",
+        "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/tag/0.73"
+      },
       {
         "id": "rel-1796738763672-e",
         "version": "0.70.7",
