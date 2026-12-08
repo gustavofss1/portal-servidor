@@ -1776,7 +1776,7 @@
         params.set('title', `Pacote de Mundo ${ver}`);
       }
       const url = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/new${params.toString() ? `?${params.toString()}` : ''}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      $('open-gh-release-btn').href = url;
 
       const st = $('release-fetch-status');
       st.className = 'admin-help-text';
