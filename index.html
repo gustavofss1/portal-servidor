@@ -398,10 +398,11 @@
           </div>
         </section>
 
-        <!-- 4 Abas do Criador -->
+        <!-- Abas do Criador -->
         <div class="admin-subtabs" role="tablist">
           <button type="button" class="admin-subtab is-active" data-admin-tab="pacote">Pacote</button>
           <button type="button" class="admin-subtab" data-admin-tab="videos">Vídeos</button>
+          <button type="button" class="admin-subtab" data-admin-tab="zalith">Zalith</button>
           <button type="button" class="admin-subtab" data-admin-tab="servidor">Servidor</button>
           <button type="button" class="admin-subtab" data-admin-tab="historico">Histórico</button>
         </div>
@@ -522,10 +523,18 @@
             </div>
             <input type="url" class="compact-input" id="edit-zalith-video-2" placeholder="Ou link YouTube / Drive / MP4" />
           </div>
+        </div>
+
+        <!-- ABA 3: ZALITH LAUNCHER 2 -->
+        <div class="admin-pane" id="admin-pane-zalith" hidden>
+          <label class="field">
+            <span>Link do site Zalith Launcher 2</span>
+            <input type="url" id="edit-zalith-url" placeholder="https://github.com/ZalithLauncher/ZalithLauncher2/releases" />
+          </label>
 
           <label class="field">
-            <span>Link site Zalith Launcher 2</span>
-            <input type="url" id="edit-zalith-url" placeholder="https://github.com/ZalithLauncher/ZalithLauncher2/releases" />
+            <span>Texto do botão</span>
+            <input type="text" id="edit-zalith-btn-label" placeholder="Abrir site oficial" />
           </label>
         </div>
 
@@ -594,6 +603,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

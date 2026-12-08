@@ -800,7 +800,7 @@
   }
 
   function switchAdminTab(tabKey) {
-    const valid = ['pacote', 'videos', 'servidor', 'historico'];
+    const valid = ['pacote', 'videos', 'zalith', 'servidor', 'historico'];
     const target = valid.includes(tabKey) ? tabKey : 'pacote';
     document.querySelectorAll('.admin-subtab').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.adminTab === target);
@@ -956,6 +956,7 @@
         ? cfg.zalith.setupTutorial.videoUrl
         : '';
     $('edit-zalith-url').value = cfg.zalith.officialUrl || '';
+    $('edit-zalith-btn-label').value = cfg.zalith.officialButtonLabel || 'Abrir site oficial';
 
     $('edit-offline-notice').value = cfg.server.offlineNotice || '';
     $('edit-always-show-notice').checked = Boolean(cfg.server.alwaysShowNotice);
@@ -1115,6 +1116,7 @@
     if (vWorld || !state.pendingFiles.videoWorld) cfg.worldPack.tutorialVideoUrl = vWorld;
 
     cfg.zalith.officialUrl = $('edit-zalith-url').value.trim();
+    cfg.zalith.officialButtonLabel = $('edit-zalith-btn-label').value.trim() || 'Abrir site oficial';
     const vZ1 = $('edit-zalith-video-1').value.trim();
     if (vZ1 || !state.pendingFiles.videoZalith1) cfg.zalith.downloadTutorial.videoUrl = vZ1;
     const vZ2 = $('edit-zalith-video-2').value.trim();
