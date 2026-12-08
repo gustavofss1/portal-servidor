@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121619'/%3E%3Cpolygon points='16,4 27,10.5 27,21.5 16,28 5,21.5 5,10.5' fill='%231E262C' stroke='%23E07A2F' stroke-width='2'/%3E%3Cpolygon points='16,4 27,10.5 16,16.5 5,10.5' fill='%23E07A2F' fill-opacity='0.28'/%3E%3Cpolygon points='16,16.5 27,10.5 27,21.5 16,28' fill='%232EB88A' fill-opacity='0.35'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="site-shell">
@@ -85,6 +85,21 @@
                 <path d="M8.5 14.5H11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
               </svg>
               <span>Zalith Launcher 2</span>
+            </button>
+
+            <button
+              type="button"
+              class="tab-trigger"
+              role="tab"
+              id="tab-btn-regras"
+              aria-selected="false"
+              aria-controls="panel-regras"
+              data-tab="regras"
+            >
+              <svg class="tab-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 5.5H15.5M5.5 10H15.5M5.5 14.5H12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <span>Regras</span>
             </button>
           </div>
         </div>
@@ -322,6 +337,20 @@
           </div>
         </div>
       </section>
+
+      <!-- ABA 4: REGRAS DO SERVIDOR -->
+      <section
+        class="tab-panel"
+        id="panel-regras"
+        role="tabpanel"
+        aria-labelledby="tab-btn-regras"
+        hidden
+      >
+        <div class="rules-layout">
+          <h2 class="page-heading">Regras</h2>
+          <ol class="rules-list" id="rules-list"></ol>
+        </div>
+      </section>
     </main>
 
     <!-- Footer -->
@@ -403,6 +432,7 @@
           <button type="button" class="admin-subtab is-active" data-admin-tab="pacote">Pacote</button>
           <button type="button" class="admin-subtab" data-admin-tab="videos">Vídeos</button>
           <button type="button" class="admin-subtab" data-admin-tab="zalith">Zalith</button>
+          <button type="button" class="admin-subtab" data-admin-tab="regras">Regras</button>
           <button type="button" class="admin-subtab" data-admin-tab="servidor">Servidor</button>
           <button type="button" class="admin-subtab" data-admin-tab="historico">Histórico</button>
         </div>
@@ -538,7 +568,26 @@
           </label>
         </div>
 
-        <!-- ABA 3: SERVIDOR -->
+        <!-- ABA 4: REGRAS -->
+        <div class="admin-pane" id="admin-pane-regras" hidden>
+          <div class="creator-card">
+            <label class="field">
+              <span>Nova regra</span>
+              <input type="text" id="new-rule-title" placeholder="Ex.: Proibido hack ou x-ray" />
+            </label>
+            <label class="field">
+              <span>Detalhes (opcional)</span>
+              <textarea id="new-rule-desc" rows="2" placeholder="Descrição curta..."></textarea>
+            </label>
+            <div>
+              <button type="button" class="btn btn-verdigris btn-sm" id="add-rule-btn">Adicionar regra</button>
+            </div>
+          </div>
+
+          <div class="admin-rules-list" id="admin-rules-list"></div>
+        </div>
+
+        <!-- ABA 5: SERVIDOR -->
         <div class="admin-pane" id="admin-pane-servidor" hidden>
           <label class="field">
             <span>Aviso (quando parado)</span>
@@ -603,6 +652,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>

@@ -82,6 +82,10 @@
         videoUrl: '',
       },
     },
+    rules: [
+      { id: 'r-1', title: 'Respeite todos os jogadores', description: '' },
+      { id: 'r-2', title: 'Proibido uso de hack, x-ray ou trapaças', description: '' },
+    ],
   };
 
   let state = {
@@ -436,6 +440,51 @@
 
     $('zalith-video-2-title').textContent = cfg.zalith.setupTutorial?.title || 'Como configurar';
     renderVideoStage($('zalith-video-2-container'), cfg.zalith.setupTutorial?.videoUrl, 'Como configurar');
+
+    // Aba 4: Regras
+    renderRulesList();
+  }
+
+  function renderRulesList() {
+    const container = $('rules-list');
+    if (!container) return;
+    const rules = Array.isArray(state.config.rules) ? state.config.rules : [];
+    container.innerHTML = '';
+
+    if (!rules.length) {
+      const li = document.createElement('li');
+      li.className = 'rule-card';
+      li.textContent = 'Nenhuma regra cadastrada ainda.';
+      container.appendChild(li);
+      return;
+    }
+
+    rules.forEach((rule, index) => {
+      const li = document.createElement('li');
+      li.className = 'rule-card';
+
+      const num = document.createElement('span');
+      num.className = 'rule-num';
+      num.textContent = String(index + 1);
+
+      const content = document.createElement('div');
+      content.className = 'rule-content';
+
+      const title = document.createElement('h3');
+      title.className = 'rule-title';
+      title.textContent = rule.title || `Regra ${index + 1}`;
+      content.appendChild(title);
+
+      if (rule.description) {
+        const desc = document.createElement('p');
+        desc.className = 'rule-desc';
+        desc.textContent = rule.description;
+        content.appendChild(desc);
+      }
+
+      li.append(num, content);
+      container.appendChild(li);
+    });
   }
 
   function renderNewsFeed(container, items) {
@@ -518,7 +567,7 @@
      ======================================================================== */
 
   function switchTab(tabName, updateHash = true) {
-    const valid = ['pacote', 'chave', 'zalith'];
+    const valid = ['pacote', 'chave', 'zalith', 'regras'];
     const target = valid.includes(tabName) ? tabName : 'pacote';
     state.activeTab = target;
 
@@ -800,7 +849,7 @@
   }
 
   function switchAdminTab(tabKey) {
-    const valid = ['pacote', 'videos', 'zalith', 'servidor', 'historico'];
+    const valid = ['pacote', 'videos', 'zalith', 'regras', 'servidor', 'historico'];
     const target = valid.includes(tabKey) ? tabKey : 'pacote';
     document.querySelectorAll('.admin-subtab').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.adminTab === target);
@@ -964,8 +1013,92 @@
     $('edit-status-address').value = cfg.server.statusAddress || '';
     $('edit-server-edition').value = cfg.server.edition || 'java';
     $('edit-site-name').value = cfg.site.name || '';
+    $('new-rule-title').value = '';
+    $('new-rule-desc').value = '';
 
     renderAdminNewsLists();
+    renderAdminRulesList();
+  }
+
+  function renderAdminRulesList() {
+    const container = $('admin-rules-list');
+    if (!container) return;
+    if (!Array.isArray(state.draftConfig.rules)) state.draftConfig.rules = [];
+    const rules = state.draftConfig.rules;
+    container.innerHTML = '';
+
+    if (!rules.length) {
+      const p = document.createElement('p');
+      p.className = 'admin-help-text';
+      p.textContent = 'Nenhuma regra ainda.';
+      container.appendChild(p);
+      return;
+    }
+
+    rules.forEach((rule, idx) => {
+      const row = document.createElement('div');
+      row.className = 'admin-rule-row';
+
+      const num = document.createElement('span');
+      num.className = 'admin-rule-num';
+      num.textContent = String(idx + 1);
+
+      const info = document.createElement('div');
+      info.className = 'admin-rule-text';
+
+      const title = document.createElement('div');
+      title.className = 'admin-news-row-title';
+      title.textContent = rule.title || `Regra ${idx + 1}`;
+      info.appendChild(title);
+
+      if (rule.description) {
+        const meta = document.createElement('div');
+        meta.className = 'admin-news-row-meta';
+        meta.textContent = rule.description.slice(0, 90);
+        info.appendChild(meta);
+      }
+
+      const controls = document.createElement('div');
+      controls.className = 'rule-order-btns';
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'btn-order';
+      upBtn.title = 'Subir';
+      upBtn.textContent = '↑';
+      upBtn.disabled = idx === 0;
+      upBtn.addEventListener('click', () => {
+        if (idx === 0) return;
+        [rules[idx - 1], rules[idx]] = [rules[idx], rules[idx - 1]];
+        renderAdminRulesList();
+      });
+
+      const downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'btn-order';
+      downBtn.title = 'Descer';
+      downBtn.textContent = '↓';
+      downBtn.disabled = idx === rules.length - 1;
+      downBtn.addEventListener('click', () => {
+        if (idx === rules.length - 1) return;
+        [rules[idx], rules[idx + 1]] = [rules[idx + 1], rules[idx]];
+        renderAdminRulesList();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-remove-item';
+      delBtn.textContent = '✕';
+      delBtn.title = 'Remover regra';
+      delBtn.addEventListener('click', () => {
+        rules.splice(idx, 1);
+        renderAdminRulesList();
+      });
+
+      controls.append(upBtn, downBtn, delBtn);
+      row.append(num, info, controls);
+      container.appendChild(row);
+    });
   }
 
   function renderAdminNewsLists() {
@@ -1564,6 +1697,32 @@
       });
     });
 
+    $('add-rule-btn').addEventListener('click', () => {
+      const title = $('new-rule-title').value.trim();
+      const description = $('new-rule-desc').value.trim();
+      if (!title) {
+        setAdminFeedback('Escreva o texto da regra.', 'error');
+        return;
+      }
+      if (!Array.isArray(state.draftConfig.rules)) state.draftConfig.rules = [];
+      state.draftConfig.rules.push({
+        id: `r-${Date.now()}`,
+        title,
+        description,
+      });
+      $('new-rule-title').value = '';
+      $('new-rule-desc').value = '';
+      $('admin-save-feedback').hidden = true;
+      renderAdminRulesList();
+    });
+
+    $('new-rule-title').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('add-rule-btn').click();
+      }
+    });
+
     $('admin-preview-btn').addEventListener('click', applyLocalPreview);
     $('admin-publish-btn').addEventListener('click', publishAllToGitHub);
 
@@ -1576,7 +1735,7 @@
       openAdminModal('pacote');
       return;
     }
-    if (['pacote', 'chave', 'zalith'].includes(hash)) {
+    if (['pacote', 'chave', 'zalith', 'regras'].includes(hash)) {
       switchTab(hash, false);
     }
   }
