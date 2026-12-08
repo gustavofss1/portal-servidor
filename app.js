@@ -1517,40 +1517,25 @@
 
   function applyPendingReleaseToDraft(requireAtLeastOne = false) {
     const target = getSelectedModTarget();
-    const needBedrock = target === 'bedrockUi' || target === 'both';
-    const needEnergia = target === 'modEnergia' || target === 'both';
+    const allowBedrock = target === 'bedrockUi' || target === 'both';
+    const allowEnergia = target === 'modEnergia' || target === 'both';
 
     const bVer = $('mod-bedrock-version').value.trim();
     const bTitle = $('mod-bedrock-title').value.trim();
     const bDesc = $('mod-bedrock-desc').value.trim();
-    const bAny = Boolean(bVer || bTitle || bDesc);
+    const addBedrock = allowBedrock && Boolean(bVer || bTitle || bDesc);
 
     const eVer = $('mod-energia-version').value.trim();
     const eTitle = $('mod-energia-title').value.trim();
     const eDesc = $('mod-energia-desc').value.trim();
-    const eAny = Boolean(eVer || eTitle || eDesc);
+    const addEnergia = allowEnergia && Boolean(eVer || eTitle || eDesc);
 
-    const hasAnyInput = (needBedrock && bAny) || (needEnergia && eAny);
-    if (!hasAnyInput) {
+    if (!addBedrock && !addEnergia) {
       if (requireAtLeastOne) {
-        setAdminFeedback('Preencha versão, título ou descrição do mod.', 'error');
+        setAdminFeedback('Preencha versão, título ou descrição para adicionar.', 'error');
         return false;
       }
       return true;
-    }
-
-    if (needBedrock) {
-      if (!bVer || (!bTitle && !bDesc)) {
-        setAdminFeedback('Preencha Versão e Título/Descrição do Bedrock UI.', 'error');
-        return false;
-      }
-    }
-
-    if (needEnergia) {
-      if (!eVer || (!eTitle && !eDesc)) {
-        setAdminFeedback('Preencha Versão e Título/Descrição do Mod Energia.', 'error');
-        return false;
-      }
     }
 
     // Só vincula link de download no histórico se realmente estiver lançando um pacote novo
@@ -1561,15 +1546,16 @@
     const sizeText = $('edit-world-size').value.trim() || (packFile ? formatFileSize(packFile.size) : '');
     const dateStr = formatDatePT();
     const nowId = Date.now();
+    const bothAdded = addBedrock && addEnergia;
 
-    if (needBedrock) {
+    if (addBedrock) {
       state.draftConfig.news.bedrockUi.unshift({
         id: `rel-${nowId}-b`,
         version: bVer,
         date: dateStr,
         title: bTitle,
         summary: bDesc,
-        bothMods: target === 'both',
+        bothMods: bothAdded,
         fileSize: isNewPack ? sizeText : '',
         fileName: isNewPack ? (packFile ? packFile.name : state.draftConfig.worldPack.fileName || '') : '',
         downloadUrl: isNewPack && !packFile ? typedUrl : '',
@@ -1577,14 +1563,14 @@
       });
     }
 
-    if (needEnergia) {
+    if (addEnergia) {
       state.draftConfig.news.modEnergia.unshift({
         id: `rel-${nowId}-e`,
         version: eVer,
         date: dateStr,
         title: eTitle,
         summary: eDesc,
-        bothMods: target === 'both',
+        bothMods: bothAdded,
         fileSize: isNewPack ? sizeText : '',
         fileName: isNewPack ? (packFile ? packFile.name : state.draftConfig.worldPack.fileName || '') : '',
         downloadUrl: isNewPack && !packFile ? typedUrl : '',
