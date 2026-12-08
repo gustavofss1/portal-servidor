@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Forja &amp; Núcleo — Portal do Servidor</title>
-  <meta name="description" content="Baixe o Pacote de Mundo, copie a chave de acesso com status automático do servidor e aprenda a baixar e configurar o Zalith Launcher 2." />
+  <title>Forja &amp; Núcleo</title>
+  <meta name="description" content="Pacote de Mundo, Chave de Acesso com status do servidor e Zalith Launcher 2." />
   <meta name="theme-color" content="#121619" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121619'/%3E%3Cpolygon points='16,4 27,10.5 27,21.5 16,28 5,21.5 5,10.5' fill='%231E262C' stroke='%23E07A2F' stroke-width='2'/%3E%3Cpolygon points='16,4 27,10.5 16,16.5 5,10.5' fill='%23E07A2F' fill-opacity='0.28'/%3E%3Cpolygon points='16,16.5 27,10.5 27,21.5 16,28' fill='%232EB88A' fill-opacity='0.35'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="site-shell">
@@ -26,22 +26,19 @@
               <path d="M18 10.5L24.5 14.25V21.75L18 25.5L11.5 21.75V14.25L18 10.5Z" stroke="#F1F3F2" stroke-opacity="0.7" stroke-width="1.4" />
             </svg>
           </span>
-          <span class="brand-text">
-            <span class="brand-name" id="site-name">Forja &amp; Núcleo</span>
-            <span class="brand-sub" id="site-subtitle">Portal oficial do servidor</span>
-          </span>
+          <span class="brand-name" id="site-name">Forja &amp; Núcleo</span>
         </a>
 
-        <button type="button" class="header-status-btn" id="header-status-btn" title="Ver status e chave de acesso">
+        <button type="button" class="header-status-btn" id="header-status-btn" title="Status do servidor">
           <span class="status-led status-checking" id="header-status-led" aria-hidden="true"></span>
-          <span class="header-status-text" id="header-status-text">Verificando servidor…</span>
+          <span class="header-status-text" id="header-status-text">Verificando…</span>
         </button>
       </div>
 
       <!-- 3 Main Navigation Tabs -->
-      <nav class="tabs-bar" aria-label="Seções principais">
+      <nav class="tabs-bar" aria-label="Navegação">
         <div class="container">
-          <div class="tabs-list" role="tablist" aria-label="Navegação do portal">
+          <div class="tabs-list" role="tablist">
             <button
               type="button"
               class="tab-trigger is-active"
@@ -96,9 +93,7 @@
 
     <!-- Main Content -->
     <main class="main-stage container">
-      <!-- ================================================================ -->
-      <!-- ABA 1: PACOTE DE MUNDO                                           -->
-      <!-- ================================================================ -->
+      <!-- ABA 1: PACOTE DE MUNDO -->
       <section
         class="tab-panel is-active"
         id="panel-pacote"
@@ -107,18 +102,15 @@
       >
         <div class="world-hero">
           <div class="world-hero-art">
-            <img src="assets/hero-world.jpg" alt="Cenário do Pacote de Mundo com forja de cobre e estruturas em basalto" loading="eager" />
+            <img src="assets/hero-world.jpg" alt="" loading="eager" />
             <div class="world-hero-scrim" aria-hidden="true"></div>
           </div>
 
           <div class="world-hero-grid">
             <div class="world-hero-copy">
               <h1 class="page-heading" id="world-title">Pacote de Mundo</h1>
-              <p class="hero-lead" id="world-description">
-                Conjunto completo pronto para jogar no servidor, reunindo a interface redesenhada do Bedrock UI e toda a linha industrial do Mod Energia.
-              </p>
 
-              <dl class="specs-strip" aria-label="Informações do pacote">
+              <dl class="specs-strip" aria-label="Versão e tamanho">
                 <div class="spec-item">
                   <dt>Versão</dt>
                   <dd id="world-version">v2.4</dd>
@@ -128,7 +120,7 @@
                   <dd id="world-size">148 MB</dd>
                 </div>
                 <div class="spec-item">
-                  <dt>Compatível</dt>
+                  <dt>Minecraft</dt>
                   <dd id="world-mc-version">Java 1.21.1</dd>
                 </div>
               </dl>
@@ -144,11 +136,7 @@
                   <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="M10 3V13M10 13L6 9M10 13L14 9M3.5 16.5H16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
-                  <span id="world-download-label">Baixar Pacote de Mundo</span>
-                </a>
-
-                <a href="#secao-novidades" class="btn btn-slate" id="scroll-to-news-btn">
-                  Ver novidades abaixo
+                  <span id="world-download-label">Baixar Pacote</span>
                 </a>
               </div>
               <p class="inline-feedback" id="world-download-note" hidden></p>
@@ -156,23 +144,15 @@
 
             <div class="world-tutorial-box">
               <div class="video-shell" id="world-video-container" data-poster="assets/hero-world.jpg"></div>
-              <div class="video-meta">
-                <h2 class="video-title" id="world-tutorial-title">Como instalar o pacote</h2>
-                <p class="video-desc" id="world-tutorial-desc">
-                  Passo a passo rápido para importar o arquivo no Zalith Launcher 2 ou no Minecraft Java.
-                </p>
-              </div>
+              <h2 class="video-title" id="world-tutorial-title">Vídeo tutorial</h2>
             </div>
           </div>
         </div>
 
-        <!-- Seção de Novidades rolando pra baixo -->
+        <!-- Novidades rolando pra baixo -->
         <section class="news-section" id="secao-novidades" aria-labelledby="news-heading">
           <div class="section-header">
-            <div>
-              <h2 class="section-heading" id="news-heading">Novidades do pacote</h2>
-              <p class="section-lead">Acompanhe tudo que chegou separado entre Bedrock UI e Mod Energia.</p>
-            </div>
+            <h2 class="section-heading" id="news-heading">Novidades</h2>
 
             <div class="news-filter-group" role="group" aria-label="Filtrar novidades">
               <button type="button" class="filter-btn is-active" id="filter-news-all" data-news-filter="all">Tudo</button>
@@ -182,27 +162,19 @@
           </div>
 
           <div class="news-columns" id="news-columns">
-            <!-- Coluna Bedrock UI -->
             <div class="news-column news-column-bedrock" id="news-col-bedrock">
               <div class="news-column-head">
                 <span class="mod-accent-bar mod-bar-bedrock" aria-hidden="true"></span>
-                <div>
-                  <h3 class="mod-column-title">Bedrock UI</h3>
-                  <p class="mod-column-sub">Interface, HUD e adaptação para toque</p>
-                </div>
+                <h3 class="mod-column-title">Bedrock UI</h3>
                 <span class="mod-count" id="bedrock-count">0</span>
               </div>
               <div class="news-feed" id="bedrock-news-list"></div>
             </div>
 
-            <!-- Coluna Mod Energia -->
             <div class="news-column news-column-energia" id="news-col-energia">
               <div class="news-column-head">
                 <span class="mod-accent-bar mod-bar-energia" aria-hidden="true"></span>
-                <div>
-                  <h3 class="mod-column-title">Mod Energia</h3>
-                  <p class="mod-column-sub">Geradores, cabos, baterias e máquinas</p>
-                </div>
+                <h3 class="mod-column-title">Mod Energia</h3>
                 <span class="mod-count" id="energia-count">0</span>
               </div>
               <div class="news-feed" id="energia-news-list"></div>
@@ -211,9 +183,7 @@
         </section>
       </section>
 
-      <!-- ================================================================ -->
-      <!-- ABA 2: CHAVE ACESSO SERVIDOR                                     -->
-      <!-- ================================================================ -->
+      <!-- ABA 2: CHAVE ACESSO SERVIDOR -->
       <section
         class="tab-panel"
         id="panel-chave"
@@ -222,17 +192,11 @@
         hidden
       >
         <div class="access-layout">
-          <div class="access-header">
-            <h2 class="page-heading">Chave de acesso do servidor</h2>
-            <p class="hero-lead" id="server-access-hint">
-              Copie a chave acima e cole no campo de endereço do servidor dentro do Minecraft Java.
-            </p>
-          </div>
+          <h2 class="page-heading">Chave de acesso</h2>
 
-          <!-- Bloco copiar e colar -->
           <div class="key-vault">
             <div class="key-input-row">
-              <div class="key-display" id="server-access-key" tabindex="0" aria-label="Chave de acesso do servidor">
+              <div class="key-display" id="server-access-key" tabindex="0" aria-label="Chave de acesso">
                 jogar.seuservidor.exemplo.com
               </div>
               <button type="button" class="btn btn-copper btn-copy" id="copy-key-btn">
@@ -243,51 +207,48 @@
                 <svg class="btn-icon" id="copy-icon-done" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
                   <path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span id="copy-key-label">Copiar chave</span>
+                <span id="copy-key-label">Copiar</span>
               </button>
             </div>
           </div>
 
-          <!-- Status automático do servidor -->
           <div class="status-board" id="server-status-board">
             <div class="status-board-top">
               <div class="status-state-group">
                 <span class="status-led status-led-lg status-checking" id="server-status-led" aria-hidden="true"></span>
                 <div>
                   <div class="status-primary-line">
-                    <h3 class="status-state-title" id="server-status-title">Consultando status…</h3>
-                    <span class="status-edition-tag" id="server-edition-tag">Java Edition</span>
+                    <h3 class="status-state-title" id="server-status-title">Verificando…</h3>
+                    <span class="status-edition-tag" id="server-edition-tag">Java</span>
                   </div>
-                  <p class="status-motd" id="server-status-motd">Verificando resposta do servidor em tempo real.</p>
+                  <p class="status-motd" id="server-status-motd" hidden></p>
                 </div>
               </div>
 
-              <div class="status-controls">
-                <button type="button" class="btn btn-slate btn-sm" id="refresh-status-btn">
-                  <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <path d="M16.5 10A6.5 6.5 0 1 1 14.6 5.4M16.5 3.5V6.5H13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                  <span>Atualizar</span>
-                </button>
-              </div>
+              <button type="button" class="btn btn-slate btn-sm" id="refresh-status-btn">
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M16.5 10A6.5 6.5 0 1 1 14.6 5.4M16.5 3.5V6.5H13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Atualizar</span>
+              </button>
             </div>
 
             <div class="status-metrics" id="server-status-metrics">
               <div class="metric-cell">
-                <span class="metric-label">Jogadores online</span>
+                <span class="metric-label">Jogadores</span>
                 <strong class="metric-value" id="metric-players">—</strong>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Versão detectada</span>
+                <span class="metric-label">Versão</span>
                 <strong class="metric-value" id="metric-version">—</strong>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Última checagem</span>
-                <strong class="metric-value" id="metric-checked">Agora</strong>
+                <span class="metric-label">Checado</span>
+                <strong class="metric-value" id="metric-checked">—</strong>
               </div>
             </div>
 
-            <!-- Aviso editável abaixo caso o servidor esteja parado -->
+            <!-- Aviso exibido quando parado -->
             <div class="offline-notice" id="offline-notice-box" hidden>
               <div class="offline-notice-head">
                 <div class="offline-notice-title-wrap">
@@ -295,7 +256,7 @@
                     <path d="M10 3.2L17.6 16.2H2.4L10 3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
                     <path d="M10 8V11.8M10 14.2V14.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
                   </svg>
-                  <h4 class="offline-notice-title" id="offline-notice-title">Aviso do servidor</h4>
+                  <h4 class="offline-notice-title" id="offline-notice-title">Aviso</h4>
                 </div>
                 <span class="offline-notice-time" id="offline-notice-time" hidden></span>
               </div>
@@ -305,9 +266,7 @@
         </div>
       </section>
 
-      <!-- ================================================================ -->
-      <!-- ABA 3: ZALITH LAUNCHER 2                                         -->
-      <!-- ================================================================ -->
+      <!-- ABA 3: ZALITH LAUNCHER 2 -->
       <section
         class="tab-panel"
         id="panel-zalith"
@@ -318,10 +277,6 @@
         <div class="zalith-banner">
           <div class="zalith-banner-copy">
             <h2 class="page-heading" id="zalith-title">Zalith Launcher 2</h2>
-            <p class="hero-lead" id="zalith-description">
-              Launcher moderno de Minecraft: Java Edition para Android, com suporte aos nossos mods, controles configuráveis na tela e renderização otimizada.
-            </p>
-
             <div class="zalith-cta-group">
               <a
                 href="https://github.com/ZalithLauncher/ZalithLauncher2/releases"
@@ -330,52 +285,39 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span id="zalith-official-label">Abrir site oficial do Zalith Launcher 2</span>
+                <span id="zalith-official-label">Abrir site oficial</span>
                 <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M11.5 4.5H15.5V8.5M15.5 4.5L9.5 10.5M13.5 11.5V14.5C13.5 15.1 13.1 15.5 12.5 15.5H5.5C4.9 15.5 4.5 15.1 4.5 14.5V7.5C4.5 6.9 4.9 6.5 5.5 6.5H8.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </a>
-              <p class="security-tip" id="zalith-security-tip">
-                Baixe sempre pelo canal oficial para evitar sites falsos cheios de anúncios.
-              </p>
             </div>
           </div>
 
           <div class="zalith-banner-visual">
-            <img src="assets/zalith-core.jpg" alt="Núcleo geométrico do Zalith Launcher 2" loading="lazy" />
+            <img src="assets/zalith-core.jpg" alt="Zalith Launcher 2" loading="lazy" />
           </div>
         </div>
 
-        <!-- 2 Vídeos Tutoriais em sequência: 1. Como baixar, 2. Como configurar -->
         <div class="zalith-tutorials-section">
           <div class="section-header">
-            <div>
-              <h3 class="section-heading">Tutoriais em vídeo</h3>
-              <p class="section-lead">Siga na ordem para instalar e deixar tudo configurado sem travamentos.</p>
-            </div>
+            <h3 class="section-heading">Tutoriais</h3>
           </div>
 
           <div class="tutorials-grid">
             <article class="tutorial-step">
               <div class="step-header">
                 <span class="step-number">1</span>
-                <h4 class="step-title" id="zalith-video-1-title">Como baixar o Zalith Launcher 2</h4>
+                <h4 class="step-title" id="zalith-video-1-title">Como baixar</h4>
               </div>
               <div class="video-shell" id="zalith-video-1-container" data-poster="assets/zalith-core.jpg"></div>
-              <p class="video-desc" id="zalith-video-1-desc">
-                Qual versão do APK escolher no site oficial e como instalar com segurança no seu Android.
-              </p>
             </article>
 
             <article class="tutorial-step">
               <div class="step-header">
                 <span class="step-number">2</span>
-                <h4 class="step-title" id="zalith-video-2-title">Como configurar o Zalith Launcher 2</h4>
+                <h4 class="step-title" id="zalith-video-2-title">Como configurar</h4>
               </div>
               <div class="video-shell" id="zalith-video-2-container" data-poster="assets/hero-world.jpg"></div>
-              <p class="video-desc" id="zalith-video-2-desc">
-                Configuração recomendada de memória RAM, renderizador gráfico e importação do Pacote de Mundo.
-              </p>
             </article>
           </div>
         </div>
@@ -385,7 +327,7 @@
     <!-- Footer -->
     <footer class="site-footer">
       <div class="container footer-inner">
-        <p class="footer-copy" id="footer-brand-line">Forja &amp; Núcleo — Portal de acesso e downloads</p>
+        <p class="footer-copy" id="footer-brand-line">Forja &amp; Núcleo</p>
         <button type="button" class="admin-open-btn" id="open-admin-btn">
           <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M10 12.5A2.5 2.5 0 1 0 10 7.5A2.5 2.5 0 0 0 10 12.5Z" stroke="currentColor" stroke-width="1.6" />
@@ -398,16 +340,13 @@
   </div>
 
   <!-- ================================================================== -->
-  <!-- PÁGINA DO CRIADOR (TOKEN DO GITHUB SALVO APENAS NO SEU APARELHO)   -->
+  <!-- PÁGINA DO CRIADOR — LIMPA E DIRETA                                 -->
   <!-- ================================================================== -->
   <div class="modal-backdrop" id="admin-modal" hidden>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
       <div class="modal-head">
-        <div>
-          <h2 class="modal-title" id="admin-modal-title">Página do Criador</h2>
-          <p class="modal-sub">Envie pacotes de mundo com histórico, envie vídeos e atualize o aviso do servidor.</p>
-        </div>
-        <button type="button" class="modal-close-btn" id="close-admin-btn" aria-label="Fechar página do criador">
+        <h2 class="modal-title" id="admin-modal-title">Página do Criador</h2>
+        <button type="button" class="modal-close-btn" id="close-admin-btn" aria-label="Fechar">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
           </svg>
@@ -415,332 +354,228 @@
       </div>
 
       <div class="modal-body">
-        <!-- Bloco do Token GitHub -->
+        <!-- Conexão GitHub compacta (recolhe quando já conectado) -->
         <section class="admin-token-box">
-          <div class="token-status-row">
-            <div>
-              <h3 class="admin-section-title">Conexão com o GitHub (Token)</h3>
-              <p class="admin-help-text" id="token-connection-status">
-                Seu token fica salvo apenas neste aparelho — ninguém mais consegue enviar ou alterar arquivos.
-              </p>
+          <div class="token-compact-bar">
+            <div class="token-compact-status">
+              <span class="status-led" id="token-led" aria-hidden="true"></span>
+              <span class="admin-help-text" id="token-connection-status">GitHub desconectado</span>
             </div>
-            <button type="button" class="btn btn-slate btn-sm" id="toggle-token-guide-btn">
-              Como criar o token
-            </button>
+            <div class="token-compact-actions">
+              <button type="button" class="btn btn-slate btn-sm" id="toggle-token-panel-btn">Token</button>
+            </div>
           </div>
 
-          <div class="token-guide" id="token-guide-box" hidden>
-            <ol class="guide-steps">
-              <li>
-                Abra:
-                <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">
-                  github.com/settings/personal-access-tokens/new
-                </a>
-              </li>
-              <li>Em <strong>Repository access</strong>, marque <strong>Only select repositories</strong> e escolha o repositório deste site.</li>
-              <li>Em <strong>Repository permissions</strong>, ache <strong>Contents</strong> e mude para <strong>Read and write</strong>.</li>
-              <li>Clique em <strong>Generate token</strong>, copie o código <code>github_pat_...</code> e cole abaixo.</li>
-            </ol>
+          <div class="token-expand-area" id="token-expand-area">
+            <div class="token-input-row">
+              <label class="field field-grow">
+                <span>Token GitHub</span>
+                <input type="password" id="admin-gh-token" placeholder="github_pat_..." autocomplete="off" />
+              </label>
+              <button type="button" class="btn btn-verdigris btn-sm" id="verify-token-btn">Conectar</button>
+              <button type="button" class="btn btn-slate btn-sm" id="forget-token-btn" hidden>Sair</button>
+            </div>
+
+            <div class="token-mini-links">
+              <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Gerar token</a>
+              <button type="button" class="link-btn" id="toggle-repo-advanced-btn">Repositório</button>
+            </div>
+
+            <div class="form-grid-3" id="repo-advanced-fields" hidden>
+              <label class="field">
+                <span>Usuário</span>
+                <input type="text" id="admin-gh-owner" placeholder="gustavofss1" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Repositório</span>
+                <input type="text" id="admin-gh-repo" placeholder="portal-servidor" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Branch</span>
+                <input type="text" id="admin-gh-branch" placeholder="main" autocomplete="off" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 Abas do Criador -->
+        <div class="admin-subtabs" role="tablist">
+          <button type="button" class="admin-subtab is-active" data-admin-tab="pacote">Pacote</button>
+          <button type="button" class="admin-subtab" data-admin-tab="videos">Vídeos</button>
+          <button type="button" class="admin-subtab" data-admin-tab="servidor">Servidor</button>
+          <button type="button" class="admin-subtab" data-admin-tab="historico">Histórico</button>
+        </div>
+
+        <!-- ABA 1: PACOTE DE MUNDO -->
+        <div class="admin-pane is-active" id="admin-pane-pacote">
+          <div class="upload-dropzone" id="pack-dropzone">
+            <input
+              type="file"
+              id="upload-pack-file"
+              class="upload-file-input"
+              accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
+            />
+            <label for="upload-pack-file" class="upload-dropzone-label">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 16V5M12 5L7.5 9.5M12 5L16.5 9.5M4 18.5H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="upload-dropzone-title" id="pack-file-label">Enviar arquivo (até 45 MB)</span>
+              <span class="upload-dropzone-sub" id="pack-file-meta" hidden></span>
+            </label>
+            <button type="button" class="btn-clear-file" id="clear-pack-file-btn" hidden>Limpar</button>
+          </div>
+
+          <div class="release-helper-actions">
+            <a
+              href="https://github.com/gustavofss1/portal-servidor/releases/new"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-slate btn-sm"
+              id="open-gh-release-btn"
+            >
+              1. GitHub Releases (até 2 GB)
+            </a>
+            <button type="button" class="btn btn-verdigris btn-sm" id="fetch-gh-release-btn">
+              2. Puxar último arquivo
+            </button>
+          </div>
+          <p class="admin-help-text" id="release-fetch-status" hidden></p>
+
+          <label class="field">
+            <span>Link de download</span>
+            <input type="url" id="edit-world-download-url" placeholder="https://..." />
+          </label>
+
+          <div class="mod-choice-group" role="radiogroup" aria-label="Categoria">
+            <label class="mod-choice mod-choice-bedrock">
+              <input type="radio" name="release-mod-target" value="bedrockUi" />
+              <span>Bedrock UI</span>
+            </label>
+            <label class="mod-choice mod-choice-energia">
+              <input type="radio" name="release-mod-target" value="modEnergia" />
+              <span>Mod Energia</span>
+            </label>
+            <label class="mod-choice mod-choice-both">
+              <input type="radio" name="release-mod-target" value="both" checked />
+              <span>Os 2</span>
+            </label>
           </div>
 
           <div class="form-grid-3">
             <label class="field">
-              <span>Usuário GitHub</span>
-              <input type="text" id="admin-gh-owner" placeholder="gustavofss1" autocomplete="off" />
+              <span>Versão</span>
+              <input type="text" id="release-version-input" placeholder="v2.5" />
             </label>
             <label class="field">
-              <span>Repositório</span>
-              <input type="text" id="admin-gh-repo" placeholder="portal-servidor" autocomplete="off" />
+              <span>Minecraft</span>
+              <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
             </label>
             <label class="field">
-              <span>Branch</span>
-              <input type="text" id="admin-gh-branch" placeholder="main" autocomplete="off" />
+              <span>Tamanho</span>
+              <input type="text" id="edit-world-size" placeholder="92 MB" />
             </label>
-          </div>
-
-          <div class="token-input-row">
-            <label class="field field-grow">
-              <span>Seu token pessoal do GitHub</span>
-              <input type="password" id="admin-gh-token" placeholder="github_pat_..." autocomplete="off" />
-            </label>
-            <button type="button" class="btn btn-verdigris" id="verify-token-btn">Conectar</button>
-            <button type="button" class="btn btn-slate" id="forget-token-btn" hidden>Esquecer</button>
-          </div>
-        </section>
-
-        <!-- Abas internas da Página do Criador -->
-        <div class="admin-subtabs" role="tablist" aria-label="Áreas da Página do Criador">
-          <button type="button" class="admin-subtab is-active" data-admin-tab="pacote">Enviar Pacote de Mundo</button>
-          <button type="button" class="admin-subtab" data-admin-tab="videos">Enviar Vídeos</button>
-          <button type="button" class="admin-subtab" data-admin-tab="servidor">Servidor &amp; Aviso</button>
-          <button type="button" class="admin-subtab" data-admin-tab="historico">Histórico</button>
-        </div>
-
-        <!-- ============================================================ -->
-        <!-- CRIADOR ABA 1: ENVIAR PACOTE DE MUNDO + VERSÃO + MOD + NOTA  -->
-        <!-- ============================================================ -->
-        <div class="admin-pane is-active" id="admin-pane-pacote">
-          <div class="creator-card">
-            <h4 class="admin-group-title">Publicar nova atualização do Pacote de Mundo</h4>
-            <p class="admin-help-text">
-              Envie o arquivo, escolha se a mudança foi em Bedrock UI, Mod Energia ou nos 2, informe a versão e o que mudou — tudo atualiza o download principal e entra no histórico lá embaixo automaticamente.
-            </p>
-
-            <!-- Upload do arquivo do Pacote de Mundo -->
-            <div class="upload-dropzone" id="pack-dropzone">
-              <input
-                type="file"
-                id="upload-pack-file"
-                class="upload-file-input"
-                accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
-              />
-              <label for="upload-pack-file" class="upload-dropzone-label">
-                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 16V5M12 5L7.5 9.5M12 5L16.5 9.5M4 18.5H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span class="upload-dropzone-title" id="pack-file-label">Escolher arquivo do Pacote de Mundo</span>
-                <span class="upload-dropzone-sub" id="pack-file-meta">
-                  Aceita .zip, .mrpack, .jar, .mcpack — envio direto até 45 MB (acima disso, cole o link abaixo)
-                </span>
-              </label>
-              <button type="button" class="btn-clear-file" id="clear-pack-file-btn" hidden>Limpar</button>
-            </div>
-
-            <!-- Assistente para arquivos grandes (até 2 GB) via GitHub Releases -->
-            <div class="release-helper-box">
-              <div class="release-helper-head">
-                <strong>Arquivo maior que 45 MB (até 2 GB)? Use o GitHub Releases</strong>
-                <span class="admin-help-text">Download direto, grátis, rápido e sem bloqueio de vírus.</span>
-              </div>
-              <div class="release-helper-actions">
-                <a
-                  href="https://github.com/gustavofss1/portal-servidor/releases/new"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-slate btn-sm"
-                  id="open-gh-release-btn"
-                >
-                  1. Subir arquivo no GitHub (até 2 GB)
-                </a>
-                <button type="button" class="btn btn-verdigris btn-sm" id="fetch-gh-release-btn">
-                  2. Puxar arquivo enviado automaticamente
-                </button>
-              </div>
-              <p class="admin-help-text" id="release-fetch-status" hidden></p>
-            </div>
-
-            <label class="field">
-              <span>Link de download do Pacote de Mundo (preenchido automaticamente acima ou cole qualquer link)</span>
-              <input type="url" id="edit-world-download-url" placeholder="https://github.com/.../releases/download/..." />
-            </label>
-
-            <!-- Escolha de categoria: Bedrock UI / Mod Energia / Os 2 -->
-            <div class="field">
-              <span>Esta atualização mexe em qual parte?</span>
-              <div class="mod-choice-group" role="radiogroup" aria-label="Escolher categoria da atualização">
-                <label class="mod-choice mod-choice-bedrock">
-                  <input type="radio" name="release-mod-target" value="bedrockUi" />
-                  <span>Bedrock UI</span>
-                </label>
-                <label class="mod-choice mod-choice-energia">
-                  <input type="radio" name="release-mod-target" value="modEnergia" />
-                  <span>Mod Energia</span>
-                </label>
-                <label class="mod-choice mod-choice-both">
-                  <input type="radio" name="release-mod-target" value="both" checked />
-                  <span>Os 2 (Bedrock UI + Mod Energia)</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="form-grid-3">
-              <label class="field">
-                <span>Número da versão *</span>
-                <input type="text" id="release-version-input" placeholder="Ex.: v2.5" />
-              </label>
-              <label class="field">
-                <span>Versão do Minecraft</span>
-                <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
-              </label>
-              <label class="field">
-                <span>Tamanho (preenchido ao enviar)</span>
-                <input type="text" id="edit-world-size" placeholder="Ex.: 18 MB" />
-              </label>
-            </div>
-
-            <label class="field">
-              <span>Título curto da mudança (opcional)</span>
-              <input type="text" id="release-title-input" placeholder="Ex.: Novo gerador solar e menus mais rápidos" />
-            </label>
-
-            <label class="field">
-              <span>O que mudou nesta versão? * (vai direto para o histórico lá embaixo)</span>
-              <textarea
-                id="release-changelog-input"
-                rows="3"
-                placeholder="Descreva tudo que entrou ou foi corrigido nesta versão..."
-              ></textarea>
-            </label>
-
-            <div class="creator-inline-actions">
-              <button type="button" class="btn btn-verdigris" id="add-release-draft-btn">
-                Adicionar atualização ao histórico
-              </button>
-              <span class="admin-help-text" id="release-pending-note">
-                Ao clicar em "Salvar e publicar no site", o arquivo e o histórico vão juntos para o ar.
-              </span>
-            </div>
           </div>
 
           <label class="field">
-            <span>Descrição fixa do topo do Pacote de Mundo</span>
-            <textarea id="edit-world-desc" rows="2"></textarea>
+            <span>O que mudou</span>
+            <textarea id="release-changelog-input" rows="3" placeholder="Novidades desta versão..."></textarea>
           </label>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- CRIADOR ABA 2: ENVIAR OS 3 VÍDEOS TUTORIAIS                  -->
-        <!-- ============================================================ -->
+        <!-- ABA 2: VÍDEOS -->
         <div class="admin-pane" id="admin-pane-videos" hidden>
-          <p class="admin-help-text">
-            Envie vídeos curtos direto do celular/PC (.mp4 ou .webm até 45 MB) ou cole o link do YouTube / Google Drive para vídeos longos.
-          </p>
-
-          <!-- Vídeo 1: Tutorial do Pacote de Mundo -->
           <div class="video-upload-card">
             <div class="video-upload-card-head">
-              <h4 class="admin-group-title">1. Vídeo tutorial — Pacote de Mundo</h4>
-              <span class="upload-slot-badge" id="badge-video-world">Sem arquivo pendente</span>
+              <span class="admin-group-title">Pacote de Mundo</span>
+              <div class="upload-row-compact">
+                <span class="upload-slot-badge" id="badge-video-world" hidden></span>
+                <input type="file" id="upload-video-world" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
+                <label for="upload-video-world" class="btn btn-slate btn-sm">Enviar vídeo</label>
+                <button type="button" class="btn-clear-file" id="clear-video-world-btn" hidden>✕</button>
+              </div>
             </div>
-            <div class="upload-row-compact">
-              <input type="file" id="upload-video-world" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
-              <label for="upload-video-world" class="btn btn-slate btn-sm">Enviar vídeo do aparelho</label>
-              <button type="button" class="btn-clear-file" id="clear-video-world-btn" hidden>Remover arquivo</button>
-            </div>
-            <label class="field">
-              <span>Ou cole link do YouTube / Google Drive / MP4</span>
-              <input type="url" id="edit-world-video" placeholder="https://www.youtube.com/watch?v=..." />
-            </label>
+            <input type="url" class="compact-input" id="edit-world-video" placeholder="Ou link YouTube / Drive / MP4" />
           </div>
 
-          <!-- Vídeo 2: Zalith — Como baixar -->
           <div class="video-upload-card">
             <div class="video-upload-card-head">
-              <h4 class="admin-group-title">2. Zalith Launcher 2 — Como baixar</h4>
-              <span class="upload-slot-badge" id="badge-video-zalith1">Sem arquivo pendente</span>
+              <span class="admin-group-title">Zalith — 1. Como baixar</span>
+              <div class="upload-row-compact">
+                <span class="upload-slot-badge" id="badge-video-zalith1" hidden></span>
+                <input type="file" id="upload-video-zalith1" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
+                <label for="upload-video-zalith1" class="btn btn-slate btn-sm">Enviar vídeo</label>
+                <button type="button" class="btn-clear-file" id="clear-video-zalith1-btn" hidden>✕</button>
+              </div>
             </div>
-            <div class="upload-row-compact">
-              <input type="file" id="upload-video-zalith1" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
-              <label for="upload-video-zalith1" class="btn btn-slate btn-sm">Enviar vídeo do aparelho</label>
-              <button type="button" class="btn-clear-file" id="clear-video-zalith1-btn" hidden>Remover arquivo</button>
-            </div>
-            <label class="field">
-              <span>Ou cole link do YouTube / Google Drive / MP4</span>
-              <input type="url" id="edit-zalith-video-1" placeholder="https://www.youtube.com/watch?v=..." />
-            </label>
+            <input type="url" class="compact-input" id="edit-zalith-video-1" placeholder="Ou link YouTube / Drive / MP4" />
           </div>
 
-          <!-- Vídeo 3: Zalith — Como configurar -->
           <div class="video-upload-card">
             <div class="video-upload-card-head">
-              <h4 class="admin-group-title">3. Zalith Launcher 2 — Como configurar</h4>
-              <span class="upload-slot-badge" id="badge-video-zalith2">Sem arquivo pendente</span>
+              <span class="admin-group-title">Zalith — 2. Como configurar</span>
+              <div class="upload-row-compact">
+                <span class="upload-slot-badge" id="badge-video-zalith2" hidden></span>
+                <input type="file" id="upload-video-zalith2" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
+                <label for="upload-video-zalith2" class="btn btn-slate btn-sm">Enviar vídeo</label>
+                <button type="button" class="btn-clear-file" id="clear-video-zalith2-btn" hidden>✕</button>
+              </div>
             </div>
-            <div class="upload-row-compact">
-              <input type="file" id="upload-video-zalith2" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
-              <label for="upload-video-zalith2" class="btn btn-slate btn-sm">Enviar vídeo do aparelho</label>
-              <button type="button" class="btn-clear-file" id="clear-video-zalith2-btn" hidden>Remover arquivo</button>
-            </div>
-            <label class="field">
-              <span>Ou cole link do YouTube / Google Drive / MP4</span>
-              <input type="url" id="edit-zalith-video-2" placeholder="https://www.youtube.com/watch?v=..." />
-            </label>
+            <input type="url" class="compact-input" id="edit-zalith-video-2" placeholder="Ou link YouTube / Drive / MP4" />
           </div>
-
-          <hr class="admin-divider" />
 
           <label class="field">
-            <span>Link externo do site do Zalith Launcher 2</span>
+            <span>Link site Zalith Launcher 2</span>
             <input type="url" id="edit-zalith-url" placeholder="https://github.com/ZalithLauncher/ZalithLauncher2/releases" />
           </label>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- CRIADOR ABA 3: SERVIDOR, AVISO QUANDO PARADO & NOME DO SITE  -->
-        <!-- ============================================================ -->
+        <!-- ABA 3: SERVIDOR -->
         <div class="admin-pane" id="admin-pane-servidor" hidden>
           <label class="field">
-            <span>Aviso exibido embaixo caso o servidor esteja parado</span>
-            <textarea id="edit-offline-notice" rows="4" placeholder="Ex.: Servidor desligado para manutenção nos mods. Voltamos às 20h!"></textarea>
+            <span>Aviso (quando parado)</span>
+            <textarea id="edit-offline-notice" rows="3" placeholder="Ex.: Em manutenção, voltamos às 20h"></textarea>
+          </label>
+
+          <label class="field field-checkbox field-checkbox-inline">
+            <input type="checkbox" id="edit-always-show-notice" />
+            <span>Mostrar aviso mesmo online</span>
           </label>
 
           <div class="form-grid-2">
             <label class="field">
-              <span>Título do aviso</span>
-              <input type="text" id="edit-offline-title" placeholder="Aviso do servidor" />
-            </label>
-            <label class="field field-checkbox">
-              <input type="checkbox" id="edit-always-show-notice" />
-              <span>Mostrar este aviso sempre (mesmo online)</span>
-            </label>
-          </div>
-
-          <hr class="admin-divider" />
-
-          <div class="form-grid-2">
-            <label class="field">
-              <span>Chave de acesso (o que o jogador copia)</span>
+              <span>Chave de acesso</span>
               <input type="text" id="edit-access-key" placeholder="jogar.seuservidor.com" />
             </label>
             <label class="field">
-              <span>IP/endereço para checar status (opcional)</span>
-              <input type="text" id="edit-status-address" placeholder="Deixe vazio para usar a própria chave" />
+              <span>IP status (opcional)</span>
+              <input type="text" id="edit-status-address" placeholder="Se diferente da chave" />
             </label>
           </div>
 
           <div class="form-grid-2">
             <label class="field">
-              <span>Edição do servidor</span>
+              <span>Edição</span>
               <select id="edit-server-edition">
-                <option value="java">Minecraft Java Edition</option>
-                <option value="bedrock">Minecraft Bedrock Edition</option>
+                <option value="java">Java</option>
+                <option value="bedrock">Bedrock</option>
               </select>
             </label>
             <label class="field">
-              <span>Texto de orientação da aba Chave</span>
-              <input type="text" id="edit-access-hint" />
-            </label>
-          </div>
-
-          <hr class="admin-divider" />
-
-          <div class="form-grid-2">
-            <label class="field">
-              <span>Nome do site / servidor</span>
+              <span>Nome do site</span>
               <input type="text" id="edit-site-name" placeholder="Forja & Núcleo" />
-            </label>
-            <label class="field">
-              <span>Subtítulo no topo</span>
-              <input type="text" id="edit-site-subtitle" placeholder="Portal oficial do servidor" />
             </label>
           </div>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- CRIADOR ABA 4: HISTÓRICO DE VERSÕES (BEDROCK UI / MOD ENERGIA)-->
-        <!-- ============================================================ -->
+        <!-- ABA 4: HISTÓRICO -->
         <div class="admin-pane" id="admin-pane-historico" hidden>
-          <p class="admin-help-text">
-            Todas as atualizações enviadas aparecem aqui e na seção de Novidades lá embaixo no site. Você pode remover itens antigos se quiser.
-          </p>
-
           <div class="admin-news-lists">
             <div>
-              <h4 class="admin-group-title">Histórico — Bedrock UI</h4>
+              <h4 class="admin-group-title">Bedrock UI</h4>
               <div class="admin-news-items" id="admin-list-bedrock"></div>
             </div>
             <div>
-              <h4 class="admin-group-title">Histórico — Mod Energia</h4>
+              <h4 class="admin-group-title">Mod Energia</h4>
               <div class="admin-news-items" id="admin-list-energia"></div>
             </div>
           </div>
@@ -750,18 +585,15 @@
       </div>
 
       <div class="modal-foot">
-        <button type="button" class="btn btn-slate btn-sm" id="admin-download-json-btn">Baixar config.json</button>
-        <div class="modal-foot-right">
-          <button type="button" class="btn btn-slate" id="admin-preview-btn">Visualizar agora</button>
-          <button type="button" class="btn btn-copper" id="admin-publish-btn">Salvar e publicar no site</button>
-        </div>
+        <button type="button" class="btn btn-slate" id="admin-preview-btn">Visualizar</button>
+        <button type="button" class="btn btn-copper" id="admin-publish-btn">Salvar e publicar</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>

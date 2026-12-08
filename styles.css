@@ -1635,6 +1635,68 @@ a {
   gap: 8px;
 }
 
+.token-compact-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.token-compact-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.token-expand-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--edge-hairline);
+}
+
+.token-mini-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.8rem;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-ash);
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.link-btn:hover {
+  color: var(--ink-chalk);
+}
+
+.compact-input {
+  width: 100%;
+  padding: 9px 11px;
+  background: var(--surface-basalt);
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-chalk);
+  font-size: 0.88rem;
+}
+
+.compact-input:focus {
+  border-color: var(--copper);
+  outline: none;
+}
+
+.field-checkbox-inline {
+  padding-top: 0;
+}
+
 /* 3-way mod selector: Bedrock UI / Mod Energia / Os 2 */
 .mod-choice-group {
   display: grid;
@@ -1803,9 +1865,9 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 24px;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
   border-top: 1px solid var(--edge-hairline);
   background: rgba(14, 18, 21, 0.55);
 }
