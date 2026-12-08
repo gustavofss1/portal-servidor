@@ -107,6 +107,8 @@
       videoZalith1: null,
       videoZalith2: null,
     },
+    editingCatId: null,
+    editingRuleId: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1081,6 +1083,8 @@
     $('new-rule-cat-name').value = '';
     $('new-rule-title').value = '';
     $('new-rule-desc').value = '';
+    state.editingCatId = null;
+    state.editingRuleId = null;
 
     ensureRuleCategories(state.draftConfig);
     renderAdminNewsLists();
@@ -1093,6 +1097,14 @@
     if (!container || !select) return;
 
     const categories = ensureRuleCategories(state.draftConfig);
+    categories.forEach((cat, ci) => {
+      if (!cat.id) cat.id = `cat-${ci + 1}-${Date.now()}`;
+      if (!Array.isArray(cat.rules)) cat.rules = [];
+      cat.rules.forEach((r, ri) => {
+        if (!r.id) r.id = `r-${ci + 1}-${ri + 1}-${Date.now()}`;
+      });
+    });
+
     const prevValue = selectedCatId || select.value;
 
     // Atualiza dropdown de categorias
@@ -1135,35 +1147,122 @@
       const head = document.createElement('div');
       head.className = 'admin-cat-head';
 
-      const labelWrap = document.createElement('div');
-      labelWrap.className = 'admin-cat-label';
+      if (state.editingCatId === cat.id) {
+        const editRow = document.createElement('div');
+        editRow.className = 'inline-edit-row';
 
-      const catBadge = document.createElement('span');
-      catBadge.className = 'admin-rule-num admin-rule-cat-badge';
-      catBadge.textContent = String(catNum);
+        const catBadge = document.createElement('span');
+        catBadge.className = 'admin-rule-num admin-rule-cat-badge';
+        catBadge.textContent = String(catNum);
 
-      const catName = document.createElement('span');
-      catName.className = 'admin-cat-name';
-      catName.textContent = cat.name;
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'compact-input';
+        nameInput.value = cat.name || '';
+        nameInput.placeholder = 'Nome da categoria';
 
-      labelWrap.append(catBadge, catName);
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn btn-verdigris btn-sm';
+        saveBtn.textContent = 'Salvar';
+        const doSaveCat = () => {
+          const val = nameInput.value.trim();
+          if (!val) return;
+          cat.name = val;
+          state.editingCatId = null;
+          renderAdminRulesList(cat.id);
+        };
+        saveBtn.addEventListener('click', doSaveCat);
+        nameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            doSaveCat();
+          }
+        });
 
-      const delCatBtn = document.createElement('button');
-      delCatBtn.type = 'button';
-      delCatBtn.className = 'btn-remove-item';
-      delCatBtn.textContent = 'Remover';
-      delCatBtn.addEventListener('click', () => {
-        categories.splice(catIdx, 1);
-        renderAdminRulesList();
-      });
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn btn-slate btn-sm';
+        cancelBtn.textContent = 'Cancelar';
+        cancelBtn.addEventListener('click', () => {
+          state.editingCatId = null;
+          renderAdminRulesList(cat.id);
+        });
 
-      head.append(labelWrap, delCatBtn);
+        editRow.append(catBadge, nameInput, saveBtn, cancelBtn);
+        head.appendChild(editRow);
+      } else {
+        const labelWrap = document.createElement('div');
+        labelWrap.className = 'admin-cat-label';
+
+        const catBadge = document.createElement('span');
+        catBadge.className = 'admin-rule-num admin-rule-cat-badge';
+        catBadge.textContent = String(catNum);
+
+        const catName = document.createElement('span');
+        catName.className = 'admin-cat-name';
+        catName.textContent = cat.name;
+
+        labelWrap.append(catBadge, catName);
+
+        const catControls = document.createElement('div');
+        catControls.className = 'rule-order-btns';
+
+        const upCatBtn = document.createElement('button');
+        upCatBtn.type = 'button';
+        upCatBtn.className = 'btn-order';
+        upCatBtn.title = 'Subir categoria';
+        upCatBtn.textContent = '↑';
+        upCatBtn.disabled = catIdx === 0;
+        upCatBtn.addEventListener('click', () => {
+          if (catIdx === 0) return;
+          [categories[catIdx - 1], categories[catIdx]] = [categories[catIdx], categories[catIdx - 1]];
+          renderAdminRulesList(cat.id);
+        });
+
+        const downCatBtn = document.createElement('button');
+        downCatBtn.type = 'button';
+        downCatBtn.className = 'btn-order';
+        downCatBtn.title = 'Descer categoria';
+        downCatBtn.textContent = '↓';
+        downCatBtn.disabled = catIdx === categories.length - 1;
+        downCatBtn.addEventListener('click', () => {
+          if (catIdx === categories.length - 1) return;
+          [categories[catIdx], categories[catIdx + 1]] = [categories[catIdx + 1], categories[catIdx]];
+          renderAdminRulesList(cat.id);
+        });
+
+        const editCatBtn = document.createElement('button');
+        editCatBtn.type = 'button';
+        editCatBtn.className = 'btn-edit-item';
+        editCatBtn.textContent = 'Editar';
+        editCatBtn.addEventListener('click', () => {
+          state.editingCatId = cat.id;
+          state.editingRuleId = null;
+          renderAdminRulesList(cat.id);
+        });
+
+        const delCatBtn = document.createElement('button');
+        delCatBtn.type = 'button';
+        delCatBtn.className = 'btn-remove-item';
+        delCatBtn.textContent = '✕';
+        delCatBtn.title = 'Remover categoria';
+        delCatBtn.addEventListener('click', () => {
+          categories.splice(catIdx, 1);
+          if (state.editingCatId === cat.id) state.editingCatId = null;
+          renderAdminRulesList();
+        });
+
+        catControls.append(upCatBtn, downCatBtn, editCatBtn, delCatBtn);
+        head.append(labelWrap, catControls);
+      }
+
       group.appendChild(head);
 
       const rulesWrap = document.createElement('div');
       rulesWrap.className = 'admin-cat-rules';
 
-      const rules = Array.isArray(cat.rules) ? cat.rules : [];
+      const rules = cat.rules;
       if (!rules.length) {
         const empty = document.createElement('div');
         empty.className = 'admin-rule-row';
@@ -1174,36 +1273,159 @@
           const row = document.createElement('div');
           row.className = 'admin-rule-row';
 
-          const num = document.createElement('span');
-          num.className = 'admin-rule-num';
-          num.textContent = `${catNum}.${ruleIdx + 1}`;
+          if (state.editingRuleId === rule.id) {
+            const box = document.createElement('div');
+            box.className = 'inline-edit-box';
 
-          const info = document.createElement('div');
-          info.className = 'admin-rule-text';
+            const topGrid = document.createElement('div');
+            topGrid.className = 'form-grid-2';
 
-          const title = document.createElement('div');
-          title.className = 'admin-news-row-title';
-          title.textContent = rule.title;
-          info.appendChild(title);
+            const catField = document.createElement('label');
+            catField.className = 'field';
+            catField.innerHTML = '<span>Categoria</span>';
+            const catSelect = document.createElement('select');
+            categories.forEach((c, idx) => {
+              const opt = document.createElement('option');
+              opt.value = c.id;
+              opt.textContent = `${idx + 1}. ${c.name}`;
+              catSelect.appendChild(opt);
+            });
+            catSelect.value = cat.id;
+            catField.appendChild(catSelect);
 
-          if (rule.description) {
-            const meta = document.createElement('div');
-            meta.className = 'admin-news-row-meta';
-            meta.textContent = rule.description.slice(0, 90);
-            info.appendChild(meta);
+            const titleField = document.createElement('label');
+            titleField.className = 'field';
+            titleField.innerHTML = '<span>Título</span>';
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.value = rule.title || '';
+            titleField.appendChild(titleInput);
+
+            topGrid.append(catField, titleField);
+
+            const descField = document.createElement('label');
+            descField.className = 'field';
+            descField.innerHTML = '<span>Descrição</span>';
+            const descInput = document.createElement('textarea');
+            descInput.rows = 2;
+            descInput.value = rule.description || '';
+            descField.appendChild(descInput);
+
+            const actions = document.createElement('div');
+            actions.className = 'inline-edit-actions';
+
+            const saveRuleBtn = document.createElement('button');
+            saveRuleBtn.type = 'button';
+            saveRuleBtn.className = 'btn btn-verdigris btn-sm';
+            saveRuleBtn.textContent = 'Salvar';
+            saveRuleBtn.addEventListener('click', () => {
+              const nextTitle = titleInput.value.trim();
+              if (!nextTitle) {
+                setAdminFeedback('O título da regra não pode ficar vazio.', 'error');
+                return;
+              }
+              rule.title = nextTitle;
+              rule.description = descInput.value.trim();
+
+              const destCatId = catSelect.value;
+              if (destCatId && destCatId !== cat.id) {
+                const destCat = categories.find((c) => c.id === destCatId);
+                if (destCat) {
+                  rules.splice(ruleIdx, 1);
+                  if (!Array.isArray(destCat.rules)) destCat.rules = [];
+                  destCat.rules.push(rule);
+                }
+              }
+
+              state.editingRuleId = null;
+              $('admin-save-feedback').hidden = true;
+              renderAdminRulesList(destCatId || cat.id);
+            });
+
+            const cancelRuleBtn = document.createElement('button');
+            cancelRuleBtn.type = 'button';
+            cancelRuleBtn.className = 'btn btn-slate btn-sm';
+            cancelRuleBtn.textContent = 'Cancelar';
+            cancelRuleBtn.addEventListener('click', () => {
+              state.editingRuleId = null;
+              renderAdminRulesList(cat.id);
+            });
+
+            actions.append(saveRuleBtn, cancelRuleBtn);
+            box.append(topGrid, descField, actions);
+            row.appendChild(box);
+          } else {
+            const num = document.createElement('span');
+            num.className = 'admin-rule-num';
+            num.textContent = `${catNum}.${ruleIdx + 1}`;
+
+            const info = document.createElement('div');
+            info.className = 'admin-rule-text';
+
+            const title = document.createElement('div');
+            title.className = 'admin-news-row-title';
+            title.textContent = rule.title;
+            info.appendChild(title);
+
+            if (rule.description) {
+              const meta = document.createElement('div');
+              meta.className = 'admin-news-row-meta';
+              meta.textContent = rule.description.slice(0, 90);
+              info.appendChild(meta);
+            }
+
+            const controls = document.createElement('div');
+            controls.className = 'rule-order-btns';
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'btn-order';
+            upBtn.title = 'Subir regra';
+            upBtn.textContent = '↑';
+            upBtn.disabled = ruleIdx === 0;
+            upBtn.addEventListener('click', () => {
+              if (ruleIdx === 0) return;
+              [rules[ruleIdx - 1], rules[ruleIdx]] = [rules[ruleIdx], rules[ruleIdx - 1]];
+              renderAdminRulesList(cat.id);
+            });
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'btn-order';
+            downBtn.title = 'Descer regra';
+            downBtn.textContent = '↓';
+            downBtn.disabled = ruleIdx === rules.length - 1;
+            downBtn.addEventListener('click', () => {
+              if (ruleIdx === rules.length - 1) return;
+              [rules[ruleIdx], rules[ruleIdx + 1]] = [rules[ruleIdx + 1], rules[ruleIdx]];
+              renderAdminRulesList(cat.id);
+            });
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'btn-edit-item';
+            editBtn.textContent = 'Editar';
+            editBtn.addEventListener('click', () => {
+              state.editingRuleId = rule.id;
+              state.editingCatId = null;
+              renderAdminRulesList(cat.id);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-remove-item';
+            delBtn.textContent = '✕';
+            delBtn.title = 'Remover regra';
+            delBtn.addEventListener('click', () => {
+              rules.splice(ruleIdx, 1);
+              if (state.editingRuleId === rule.id) state.editingRuleId = null;
+              renderAdminRulesList(cat.id);
+            });
+
+            controls.append(upBtn, downBtn, editBtn, delBtn);
+            row.append(num, info, controls);
           }
 
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn-remove-item';
-          delBtn.textContent = '✕';
-          delBtn.title = 'Remover regra';
-          delBtn.addEventListener('click', () => {
-            rules.splice(ruleIdx, 1);
-            renderAdminRulesList(cat.id);
-          });
-
-          row.append(num, info, delBtn);
           rulesWrap.appendChild(row);
         });
       }
