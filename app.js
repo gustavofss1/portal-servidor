@@ -82,9 +82,15 @@
         videoUrl: '',
       },
     },
-    rules: [
-      { id: 'r-1', title: 'Respeite todos os jogadores', description: '' },
-      { id: 'r-2', title: 'Proibido uso de hack, x-ray ou trapaças', description: '' },
+    ruleCategories: [
+      {
+        id: 'cat-1',
+        name: 'Geral',
+        rules: [
+          { id: 'r-1', title: 'Respeito', description: 'Trate todos os jogadores com respeito.' },
+          { id: 'r-2', title: 'Sem trapaças', description: 'Proibido hack, x-ray ou qualquer vantagem ilegal.' },
+        ],
+      },
     ],
   };
 
@@ -445,45 +451,104 @@
     renderRulesList();
   }
 
+  function ensureRuleCategories(cfg) {
+    if (Array.isArray(cfg.ruleCategories)) return cfg.ruleCategories;
+    if (Array.isArray(cfg.rules) && cfg.rules.length) {
+      cfg.ruleCategories = [
+        {
+          id: 'cat-migrated',
+          name: 'Geral',
+          rules: cfg.rules.map((r, i) => ({
+            id: r.id || `r-${i + 1}`,
+            title: r.title || `Regra ${i + 1}`,
+            description: r.description || '',
+          })),
+        },
+      ];
+      delete cfg.rules;
+      return cfg.ruleCategories;
+    }
+    cfg.ruleCategories = [];
+    return cfg.ruleCategories;
+  }
+
   function renderRulesList() {
     const container = $('rules-list');
     if (!container) return;
-    const rules = Array.isArray(state.config.rules) ? state.config.rules : [];
+    const categories = ensureRuleCategories(state.config);
     container.innerHTML = '';
 
-    if (!rules.length) {
-      const li = document.createElement('li');
-      li.className = 'rule-card';
-      li.textContent = 'Nenhuma regra cadastrada ainda.';
-      container.appendChild(li);
+    if (!categories.length) {
+      const box = document.createElement('div');
+      box.className = 'rule-category-block';
+      const p = document.createElement('p');
+      p.className = 'rules-empty-cat';
+      p.textContent = 'Nenhuma regra cadastrada ainda.';
+      box.appendChild(p);
+      container.appendChild(box);
       return;
     }
 
-    rules.forEach((rule, index) => {
-      const li = document.createElement('li');
-      li.className = 'rule-card';
+    categories.forEach((cat, catIdx) => {
+      const catNum = catIdx + 1;
+      const block = document.createElement('section');
+      block.className = 'rule-category-block';
 
-      const num = document.createElement('span');
-      num.className = 'rule-num';
-      num.textContent = String(index + 1);
+      const head = document.createElement('div');
+      head.className = 'rule-category-head';
 
-      const content = document.createElement('div');
-      content.className = 'rule-content';
+      const badge = document.createElement('span');
+      badge.className = 'rule-cat-num';
+      badge.textContent = String(catNum);
 
-      const title = document.createElement('h3');
-      title.className = 'rule-title';
-      title.textContent = rule.title || `Regra ${index + 1}`;
-      content.appendChild(title);
+      const h3 = document.createElement('h3');
+      h3.className = 'rule-cat-title';
+      h3.textContent = cat.name || `Categoria ${catNum}`;
 
-      if (rule.description) {
-        const desc = document.createElement('p');
-        desc.className = 'rule-desc';
-        desc.textContent = rule.description;
-        content.appendChild(desc);
+      head.append(badge, h3);
+      block.appendChild(head);
+
+      const rules = Array.isArray(cat.rules) ? cat.rules : [];
+      if (!rules.length) {
+        const empty = document.createElement('p');
+        empty.className = 'rules-empty-cat';
+        empty.textContent = 'Nenhuma regra nesta categoria.';
+        block.appendChild(empty);
+      } else {
+        const ol = document.createElement('ol');
+        ol.className = 'rules-list';
+
+        rules.forEach((rule, ruleIdx) => {
+          const li = document.createElement('li');
+          li.className = 'rule-card';
+
+          const num = document.createElement('span');
+          num.className = 'rule-num';
+          num.textContent = `${catNum}.${ruleIdx + 1}`;
+
+          const content = document.createElement('div');
+          content.className = 'rule-content';
+
+          const title = document.createElement('h4');
+          title.className = 'rule-title';
+          title.textContent = rule.title || `Regra ${catNum}.${ruleIdx + 1}`;
+          content.appendChild(title);
+
+          if (rule.description) {
+            const desc = document.createElement('p');
+            desc.className = 'rule-desc';
+            desc.textContent = rule.description;
+            content.appendChild(desc);
+          }
+
+          li.append(num, content);
+          ol.appendChild(li);
+        });
+
+        block.appendChild(ol);
       }
 
-      li.append(num, content);
-      container.appendChild(li);
+      container.appendChild(block);
     });
   }
 
@@ -1013,91 +1078,138 @@
     $('edit-status-address').value = cfg.server.statusAddress || '';
     $('edit-server-edition').value = cfg.server.edition || 'java';
     $('edit-site-name').value = cfg.site.name || '';
+    $('new-rule-cat-name').value = '';
     $('new-rule-title').value = '';
     $('new-rule-desc').value = '';
 
+    ensureRuleCategories(state.draftConfig);
     renderAdminNewsLists();
     renderAdminRulesList();
   }
 
-  function renderAdminRulesList() {
+  function renderAdminRulesList(selectedCatId = null) {
     const container = $('admin-rules-list');
-    if (!container) return;
-    if (!Array.isArray(state.draftConfig.rules)) state.draftConfig.rules = [];
-    const rules = state.draftConfig.rules;
-    container.innerHTML = '';
+    const select = $('new-rule-category');
+    if (!container || !select) return;
 
-    if (!rules.length) {
+    const categories = ensureRuleCategories(state.draftConfig);
+    const prevValue = selectedCatId || select.value;
+
+    // Atualiza dropdown de categorias
+    select.innerHTML = '';
+    if (!categories.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Crie uma categoria acima';
+      select.appendChild(opt);
+      select.disabled = true;
+    } else {
+      select.disabled = false;
+      categories.forEach((cat, idx) => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = `${idx + 1}. ${cat.name}`;
+        select.appendChild(opt);
+      });
+      if (categories.some((c) => c.id === prevValue)) {
+        select.value = prevValue;
+      } else {
+        select.value = categories[categories.length - 1].id;
+      }
+    }
+
+    container.innerHTML = '';
+    if (!categories.length) {
       const p = document.createElement('p');
       p.className = 'admin-help-text';
-      p.textContent = 'Nenhuma regra ainda.';
+      p.textContent = 'Nenhuma categoria criada ainda.';
       container.appendChild(p);
       return;
     }
 
-    rules.forEach((rule, idx) => {
-      const row = document.createElement('div');
-      row.className = 'admin-rule-row';
+    categories.forEach((cat, catIdx) => {
+      const catNum = catIdx + 1;
+      const group = document.createElement('div');
+      group.className = 'admin-cat-group';
 
-      const num = document.createElement('span');
-      num.className = 'admin-rule-num';
-      num.textContent = String(idx + 1);
+      const head = document.createElement('div');
+      head.className = 'admin-cat-head';
 
-      const info = document.createElement('div');
-      info.className = 'admin-rule-text';
+      const labelWrap = document.createElement('div');
+      labelWrap.className = 'admin-cat-label';
 
-      const title = document.createElement('div');
-      title.className = 'admin-news-row-title';
-      title.textContent = rule.title || `Regra ${idx + 1}`;
-      info.appendChild(title);
+      const catBadge = document.createElement('span');
+      catBadge.className = 'admin-rule-num admin-rule-cat-badge';
+      catBadge.textContent = String(catNum);
 
-      if (rule.description) {
-        const meta = document.createElement('div');
-        meta.className = 'admin-news-row-meta';
-        meta.textContent = rule.description.slice(0, 90);
-        info.appendChild(meta);
+      const catName = document.createElement('span');
+      catName.className = 'admin-cat-name';
+      catName.textContent = cat.name;
+
+      labelWrap.append(catBadge, catName);
+
+      const delCatBtn = document.createElement('button');
+      delCatBtn.type = 'button';
+      delCatBtn.className = 'btn-remove-item';
+      delCatBtn.textContent = 'Remover';
+      delCatBtn.addEventListener('click', () => {
+        categories.splice(catIdx, 1);
+        renderAdminRulesList();
+      });
+
+      head.append(labelWrap, delCatBtn);
+      group.appendChild(head);
+
+      const rulesWrap = document.createElement('div');
+      rulesWrap.className = 'admin-cat-rules';
+
+      const rules = Array.isArray(cat.rules) ? cat.rules : [];
+      if (!rules.length) {
+        const empty = document.createElement('div');
+        empty.className = 'admin-rule-row';
+        empty.innerHTML = '<span class="admin-help-text">Sem regras ainda.</span>';
+        rulesWrap.appendChild(empty);
+      } else {
+        rules.forEach((rule, ruleIdx) => {
+          const row = document.createElement('div');
+          row.className = 'admin-rule-row';
+
+          const num = document.createElement('span');
+          num.className = 'admin-rule-num';
+          num.textContent = `${catNum}.${ruleIdx + 1}`;
+
+          const info = document.createElement('div');
+          info.className = 'admin-rule-text';
+
+          const title = document.createElement('div');
+          title.className = 'admin-news-row-title';
+          title.textContent = rule.title;
+          info.appendChild(title);
+
+          if (rule.description) {
+            const meta = document.createElement('div');
+            meta.className = 'admin-news-row-meta';
+            meta.textContent = rule.description.slice(0, 90);
+            info.appendChild(meta);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-remove-item';
+          delBtn.textContent = '✕';
+          delBtn.title = 'Remover regra';
+          delBtn.addEventListener('click', () => {
+            rules.splice(ruleIdx, 1);
+            renderAdminRulesList(cat.id);
+          });
+
+          row.append(num, info, delBtn);
+          rulesWrap.appendChild(row);
+        });
       }
 
-      const controls = document.createElement('div');
-      controls.className = 'rule-order-btns';
-
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'btn-order';
-      upBtn.title = 'Subir';
-      upBtn.textContent = '↑';
-      upBtn.disabled = idx === 0;
-      upBtn.addEventListener('click', () => {
-        if (idx === 0) return;
-        [rules[idx - 1], rules[idx]] = [rules[idx], rules[idx - 1]];
-        renderAdminRulesList();
-      });
-
-      const downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = 'btn-order';
-      downBtn.title = 'Descer';
-      downBtn.textContent = '↓';
-      downBtn.disabled = idx === rules.length - 1;
-      downBtn.addEventListener('click', () => {
-        if (idx === rules.length - 1) return;
-        [rules[idx], rules[idx + 1]] = [rules[idx + 1], rules[idx]];
-        renderAdminRulesList();
-      });
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn-remove-item';
-      delBtn.textContent = '✕';
-      delBtn.title = 'Remover regra';
-      delBtn.addEventListener('click', () => {
-        rules.splice(idx, 1);
-        renderAdminRulesList();
-      });
-
-      controls.append(upBtn, downBtn, delBtn);
-      row.append(num, info, controls);
-      container.appendChild(row);
+      group.appendChild(rulesWrap);
+      container.appendChild(group);
     });
   }
 
@@ -1697,15 +1809,44 @@
       });
     });
 
-    $('add-rule-btn').addEventListener('click', () => {
-      const title = $('new-rule-title').value.trim();
-      const description = $('new-rule-desc').value.trim();
-      if (!title) {
-        setAdminFeedback('Escreva o texto da regra.', 'error');
+    $('add-rule-cat-btn').addEventListener('click', () => {
+      const name = $('new-rule-cat-name').value.trim();
+      if (!name) {
+        setAdminFeedback('Escreva o nome da categoria.', 'error');
         return;
       }
-      if (!Array.isArray(state.draftConfig.rules)) state.draftConfig.rules = [];
-      state.draftConfig.rules.push({
+      const categories = ensureRuleCategories(state.draftConfig);
+      const newCat = { id: `cat-${Date.now()}`, name, rules: [] };
+      categories.push(newCat);
+      $('new-rule-cat-name').value = '';
+      $('admin-save-feedback').hidden = true;
+      renderAdminRulesList(newCat.id);
+    });
+
+    $('new-rule-cat-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('add-rule-cat-btn').click();
+      }
+    });
+
+    $('add-rule-btn').addEventListener('click', () => {
+      const catId = $('new-rule-category').value;
+      const title = $('new-rule-title').value.trim();
+      const description = $('new-rule-desc').value.trim();
+      const categories = ensureRuleCategories(state.draftConfig);
+      const cat = categories.find((c) => c.id === catId);
+
+      if (!cat) {
+        setAdminFeedback('Crie uma categoria primeiro.', 'error');
+        return;
+      }
+      if (!title) {
+        setAdminFeedback('Escreva o título da regra.', 'error');
+        return;
+      }
+      if (!Array.isArray(cat.rules)) cat.rules = [];
+      cat.rules.push({
         id: `r-${Date.now()}`,
         title,
         description,
@@ -1713,7 +1854,7 @@
       $('new-rule-title').value = '';
       $('new-rule-desc').value = '';
       $('admin-save-feedback').hidden = true;
-      renderAdminRulesList();
+      renderAdminRulesList(cat.id);
     });
 
     $('new-rule-title').addEventListener('keydown', (e) => {
