@@ -91,6 +91,11 @@
           "id": "r-1796741735026",
           "title": "Limites do comerciante",
           "description": "Pode vender a matéria-prima para fabricação de mísseis, base de lançamento e outros, mas não mísseis prontos e fabricador de míssil, caso contrário é considerado uma base de guerra."
+        },
+        {
+          "id": "r-1796744768912",
+          "title": "Quando pode atacar",
+          "description": "Ataques só podem acontecer quando a pessoa ataca estiver online"
         }
       ]
     },
@@ -107,6 +112,16 @@
           "id": "r-1796743647992",
           "title": "Limites da prefeitura",
           "description": "A prefeitura nunca se torna uma base de guerra, mesmo que o prefeito ponha  lançador de mísseis,  e caso o mesmo faça isso, ele é punido pela moderação"
+        },
+        {
+          "id": "r-1796744848654",
+          "title": "Retroatividade",
+          "description": "Leis da prefeitura não são retroativas"
+        },
+        {
+          "id": "r-1796744913304",
+          "title": "Invasão",
+          "description": "A prefeitura pode ser invadida pela população, mas não destruída, só se o prefeito se trancar e precisa quebrar parede pra entrar"
         }
       ]
     },
