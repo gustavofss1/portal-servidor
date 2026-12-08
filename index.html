@@ -391,23 +391,23 @@
             <path d="M10 12.5A2.5 2.5 0 1 0 10 7.5A2.5 2.5 0 0 0 10 12.5Z" stroke="currentColor" stroke-width="1.6" />
             <path d="M16.2 10C16.2 9.5 16.1 9.1 16 8.6L17.6 7.4L16 4.7L14.1 5.4C13.4 4.8 12.6 4.4 11.7 4.1L11.4 2.2H8.6L8.3 4.1C7.4 4.4 6.6 4.8 5.9 5.4L4 4.7L2.4 7.4L4 8.6C3.9 9.1 3.8 9.5 3.8 10C3.8 10.5 3.9 10.9 4 11.4L2.4 12.6L4 15.3L5.9 14.6C6.6 15.2 7.4 15.6 8.3 15.9L8.6 17.8H11.4L11.7 15.9C12.6 15.6 13.4 15.2 14.1 14.6L16 15.3L17.6 12.6L16 11.4C16.1 10.9 16.2 10.5 16.2 10Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
           </svg>
-          <span>Área Admin</span>
+          <span>Página do Criador</span>
         </button>
       </div>
     </footer>
   </div>
 
   <!-- ================================================================== -->
-  <!-- PAINEL ADMIN COM TOKEN DO GITHUB (SALVO APENAS NO APARELHO DO DONO) -->
+  <!-- PÁGINA DO CRIADOR (TOKEN DO GITHUB SALVO APENAS NO SEU APARELHO)   -->
   <!-- ================================================================== -->
   <div class="modal-backdrop" id="admin-modal" hidden>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title" id="admin-modal-title">Painel do Administrador</h2>
-          <p class="modal-sub">Edite avisos, links, vídeos e novidades sem mexer em código.</p>
+          <h2 class="modal-title" id="admin-modal-title">Página do Criador</h2>
+          <p class="modal-sub">Envie pacotes de mundo com histórico, envie vídeos e atualize o aviso do servidor.</p>
         </div>
-        <button type="button" class="modal-close-btn" id="close-admin-btn" aria-label="Fechar painel admin">
+        <button type="button" class="modal-close-btn" id="close-admin-btn" aria-label="Fechar página do criador">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
           </svg>
@@ -421,7 +421,7 @@
             <div>
               <h3 class="admin-section-title">Conexão com o GitHub (Token)</h3>
               <p class="admin-help-text" id="token-connection-status">
-                Seu token fica salvo apenas neste aparelho — ninguém mais tem acesso.
+                Seu token fica salvo apenas neste aparelho — ninguém mais consegue enviar ou alterar arquivos.
               </p>
             </div>
             <button type="button" class="btn btn-slate btn-sm" id="toggle-token-guide-btn">
@@ -432,14 +432,14 @@
           <div class="token-guide" id="token-guide-box" hidden>
             <ol class="guide-steps">
               <li>
-                Abra a página de criação de token no GitHub:
+                Abra:
                 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">
                   github.com/settings/personal-access-tokens/new
                 </a>
               </li>
               <li>Em <strong>Repository access</strong>, marque <strong>Only select repositories</strong> e escolha o repositório deste site.</li>
               <li>Em <strong>Repository permissions</strong>, ache <strong>Contents</strong> e mude para <strong>Read and write</strong>.</li>
-              <li>Clique em <strong>Generate token</strong>, copie o código que começa com <code>github_pat_</code> e cole abaixo.</li>
+              <li>Clique em <strong>Generate token</strong>, copie o código <code>github_pat_...</code> e cole abaixo.</li>
             </ol>
           </div>
 
@@ -468,16 +468,184 @@
           </div>
         </section>
 
-        <!-- Abas internas do editor -->
-        <div class="admin-subtabs" role="tablist" aria-label="Categorias de edição">
-          <button type="button" class="admin-subtab is-active" data-admin-tab="servidor">Servidor &amp; Aviso</button>
-          <button type="button" class="admin-subtab" data-admin-tab="pacote">Pacote &amp; Vídeos</button>
-          <button type="button" class="admin-subtab" data-admin-tab="novidades">Novidades</button>
-          <button type="button" class="admin-subtab" data-admin-tab="geral">Nome do site</button>
+        <!-- Abas internas da Página do Criador -->
+        <div class="admin-subtabs" role="tablist" aria-label="Áreas da Página do Criador">
+          <button type="button" class="admin-subtab is-active" data-admin-tab="pacote">Enviar Pacote de Mundo</button>
+          <button type="button" class="admin-subtab" data-admin-tab="videos">Enviar Vídeos</button>
+          <button type="button" class="admin-subtab" data-admin-tab="servidor">Servidor &amp; Aviso</button>
+          <button type="button" class="admin-subtab" data-admin-tab="historico">Histórico</button>
         </div>
 
-        <!-- Admin Tab 1: Servidor & Aviso -->
-        <div class="admin-pane is-active" id="admin-pane-servidor">
+        <!-- ============================================================ -->
+        <!-- CRIADOR ABA 1: ENVIAR PACOTE DE MUNDO + VERSÃO + MOD + NOTA  -->
+        <!-- ============================================================ -->
+        <div class="admin-pane is-active" id="admin-pane-pacote">
+          <div class="creator-card">
+            <h4 class="admin-group-title">Publicar nova atualização do Pacote de Mundo</h4>
+            <p class="admin-help-text">
+              Envie o arquivo, escolha se a mudança foi em Bedrock UI, Mod Energia ou nos 2, informe a versão e o que mudou — tudo atualiza o download principal e entra no histórico lá embaixo automaticamente.
+            </p>
+
+            <!-- Upload do arquivo do Pacote de Mundo -->
+            <div class="upload-dropzone" id="pack-dropzone">
+              <input
+                type="file"
+                id="upload-pack-file"
+                class="upload-file-input"
+                accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
+              />
+              <label for="upload-pack-file" class="upload-dropzone-label">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5M12 5L7.5 9.5M12 5L16.5 9.5M4 18.5H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="upload-dropzone-title" id="pack-file-label">Escolher arquivo do Pacote de Mundo</span>
+                <span class="upload-dropzone-sub" id="pack-file-meta">
+                  Aceita .zip, .mrpack, .jar, .mcpack — envio direto até 45 MB (acima disso, cole o link abaixo)
+                </span>
+              </label>
+              <button type="button" class="btn-clear-file" id="clear-pack-file-btn" hidden>Limpar</button>
+            </div>
+
+            <label class="field">
+              <span>Ou cole um link externo (Google Drive, MediaFire, GitHub Releases — para arquivos maiores que 45 MB)</span>
+              <input type="url" id="edit-world-download-url" placeholder="https://drive.google.com/..." />
+            </label>
+
+            <!-- Escolha de categoria: Bedrock UI / Mod Energia / Os 2 -->
+            <div class="field">
+              <span>Esta atualização mexe em qual parte?</span>
+              <div class="mod-choice-group" role="radiogroup" aria-label="Escolher categoria da atualização">
+                <label class="mod-choice mod-choice-bedrock">
+                  <input type="radio" name="release-mod-target" value="bedrockUi" />
+                  <span>Bedrock UI</span>
+                </label>
+                <label class="mod-choice mod-choice-energia">
+                  <input type="radio" name="release-mod-target" value="modEnergia" />
+                  <span>Mod Energia</span>
+                </label>
+                <label class="mod-choice mod-choice-both">
+                  <input type="radio" name="release-mod-target" value="both" checked />
+                  <span>Os 2 (Bedrock UI + Mod Energia)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Número da versão *</span>
+                <input type="text" id="release-version-input" placeholder="Ex.: v2.5" />
+              </label>
+              <label class="field">
+                <span>Versão do Minecraft</span>
+                <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
+              </label>
+              <label class="field">
+                <span>Tamanho (preenchido ao enviar)</span>
+                <input type="text" id="edit-world-size" placeholder="Ex.: 18 MB" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Título curto da mudança (opcional)</span>
+              <input type="text" id="release-title-input" placeholder="Ex.: Novo gerador solar e menus mais rápidos" />
+            </label>
+
+            <label class="field">
+              <span>O que mudou nesta versão? * (vai direto para o histórico lá embaixo)</span>
+              <textarea
+                id="release-changelog-input"
+                rows="3"
+                placeholder="Descreva tudo que entrou ou foi corrigido nesta versão..."
+              ></textarea>
+            </label>
+
+            <div class="creator-inline-actions">
+              <button type="button" class="btn btn-verdigris" id="add-release-draft-btn">
+                Adicionar atualização ao histórico
+              </button>
+              <span class="admin-help-text" id="release-pending-note">
+                Ao clicar em "Salvar e publicar no site", o arquivo e o histórico vão juntos para o ar.
+              </span>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Descrição fixa do topo do Pacote de Mundo</span>
+            <textarea id="edit-world-desc" rows="2"></textarea>
+          </label>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CRIADOR ABA 2: ENVIAR OS 3 VÍDEOS TUTORIAIS                  -->
+        <!-- ============================================================ -->
+        <div class="admin-pane" id="admin-pane-videos" hidden>
+          <p class="admin-help-text">
+            Envie vídeos curtos direto do celular/PC (.mp4 ou .webm até 45 MB) ou cole o link do YouTube / Google Drive para vídeos longos.
+          </p>
+
+          <!-- Vídeo 1: Tutorial do Pacote de Mundo -->
+          <div class="video-upload-card">
+            <div class="video-upload-card-head">
+              <h4 class="admin-group-title">1. Vídeo tutorial — Pacote de Mundo</h4>
+              <span class="upload-slot-badge" id="badge-video-world">Sem arquivo pendente</span>
+            </div>
+            <div class="upload-row-compact">
+              <input type="file" id="upload-video-world" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
+              <label for="upload-video-world" class="btn btn-slate btn-sm">Enviar vídeo do aparelho</label>
+              <button type="button" class="btn-clear-file" id="clear-video-world-btn" hidden>Remover arquivo</button>
+            </div>
+            <label class="field">
+              <span>Ou cole link do YouTube / Google Drive / MP4</span>
+              <input type="url" id="edit-world-video" placeholder="https://www.youtube.com/watch?v=..." />
+            </label>
+          </div>
+
+          <!-- Vídeo 2: Zalith — Como baixar -->
+          <div class="video-upload-card">
+            <div class="video-upload-card-head">
+              <h4 class="admin-group-title">2. Zalith Launcher 2 — Como baixar</h4>
+              <span class="upload-slot-badge" id="badge-video-zalith1">Sem arquivo pendente</span>
+            </div>
+            <div class="upload-row-compact">
+              <input type="file" id="upload-video-zalith1" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
+              <label for="upload-video-zalith1" class="btn btn-slate btn-sm">Enviar vídeo do aparelho</label>
+              <button type="button" class="btn-clear-file" id="clear-video-zalith1-btn" hidden>Remover arquivo</button>
+            </div>
+            <label class="field">
+              <span>Ou cole link do YouTube / Google Drive / MP4</span>
+              <input type="url" id="edit-zalith-video-1" placeholder="https://www.youtube.com/watch?v=..." />
+            </label>
+          </div>
+
+          <!-- Vídeo 3: Zalith — Como configurar -->
+          <div class="video-upload-card">
+            <div class="video-upload-card-head">
+              <h4 class="admin-group-title">3. Zalith Launcher 2 — Como configurar</h4>
+              <span class="upload-slot-badge" id="badge-video-zalith2">Sem arquivo pendente</span>
+            </div>
+            <div class="upload-row-compact">
+              <input type="file" id="upload-video-zalith2" class="upload-file-input" accept="video/mp4,video/webm,video/ogg,video/*" />
+              <label for="upload-video-zalith2" class="btn btn-slate btn-sm">Enviar vídeo do aparelho</label>
+              <button type="button" class="btn-clear-file" id="clear-video-zalith2-btn" hidden>Remover arquivo</button>
+            </div>
+            <label class="field">
+              <span>Ou cole link do YouTube / Google Drive / MP4</span>
+              <input type="url" id="edit-zalith-video-2" placeholder="https://www.youtube.com/watch?v=..." />
+            </label>
+          </div>
+
+          <hr class="admin-divider" />
+
+          <label class="field">
+            <span>Link externo do site do Zalith Launcher 2</span>
+            <input type="url" id="edit-zalith-url" placeholder="https://github.com/ZalithLauncher/ZalithLauncher2/releases" />
+          </label>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CRIADOR ABA 3: SERVIDOR, AVISO QUANDO PARADO & NOME DO SITE  -->
+        <!-- ============================================================ -->
+        <div class="admin-pane" id="admin-pane-servidor" hidden>
           <label class="field">
             <span>Aviso exibido embaixo caso o servidor esteja parado</span>
             <textarea id="edit-offline-notice" rows="4" placeholder="Ex.: Servidor desligado para manutenção nos mods. Voltamos às 20h!"></textarea>
@@ -490,7 +658,7 @@
             </label>
             <label class="field field-checkbox">
               <input type="checkbox" id="edit-always-show-notice" />
-              <span>Mostrar este aviso sempre (mesmo com o servidor online)</span>
+              <span>Mostrar este aviso sempre (mesmo online)</span>
             </label>
           </div>
 
@@ -520,115 +688,39 @@
               <input type="text" id="edit-access-hint" />
             </label>
           </div>
-        </div>
-
-        <!-- Admin Tab 2: Pacote & Vídeos -->
-        <div class="admin-pane" id="admin-pane-pacote" hidden>
-          <h4 class="admin-group-title">Pacote de Mundo</h4>
-          <label class="field">
-            <span>Link de download do Pacote de Mundo</span>
-            <input type="url" id="edit-world-download-url" placeholder="https://drive.google.com/... ou link direto" />
-          </label>
-
-          <div class="form-grid-3">
-            <label class="field">
-              <span>Versão do pacote</span>
-              <input type="text" id="edit-world-version" placeholder="v2.4" />
-            </label>
-            <label class="field">
-              <span>Tamanho do arquivo</span>
-              <input type="text" id="edit-world-size" placeholder="148 MB" />
-            </label>
-            <label class="field">
-              <span>Versão do Minecraft</span>
-              <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
-            </label>
-          </div>
-
-          <label class="field">
-            <span>Descrição do Pacote de Mundo</span>
-            <textarea id="edit-world-desc" rows="2"></textarea>
-          </label>
-
-          <label class="field">
-            <span>Vídeo tutorial do Pacote de Mundo (YouTube, Google Drive ou MP4)</span>
-            <input type="url" id="edit-world-video" placeholder="https://www.youtube.com/watch?v=..." />
-          </label>
 
           <hr class="admin-divider" />
 
-          <h4 class="admin-group-title">Zalith Launcher 2</h4>
-          <label class="field">
-            <span>Link externo do Zalith Launcher 2</span>
-            <input type="url" id="edit-zalith-url" placeholder="https://github.com/ZalithLauncher/ZalithLauncher2/releases" />
-          </label>
-
           <div class="form-grid-2">
             <label class="field">
-              <span>Vídeo 1 — Como baixar (YouTube / Drive / MP4)</span>
-              <input type="url" id="edit-zalith-video-1" placeholder="https://www.youtube.com/watch?v=..." />
+              <span>Nome do site / servidor</span>
+              <input type="text" id="edit-site-name" placeholder="Forja & Núcleo" />
             </label>
             <label class="field">
-              <span>Vídeo 2 — Como configurar (YouTube / Drive / MP4)</span>
-              <input type="url" id="edit-zalith-video-2" placeholder="https://www.youtube.com/watch?v=..." />
+              <span>Subtítulo no topo</span>
+              <input type="text" id="edit-site-subtitle" placeholder="Portal oficial do servidor" />
             </label>
           </div>
         </div>
 
-        <!-- Admin Tab 3: Novidades -->
-        <div class="admin-pane" id="admin-pane-novidades" hidden>
-          <div class="add-news-box">
-            <h4 class="admin-group-title">Adicionar nova novidade</h4>
-            <div class="form-grid-3">
-              <label class="field">
-                <span>Categoria</span>
-                <select id="new-news-category">
-                  <option value="bedrockUi">Bedrock UI</option>
-                  <option value="modEnergia">Mod Energia</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Versão / selo</span>
-                <input type="text" id="new-news-version" placeholder="v1.7" />
-              </label>
-              <label class="field">
-                <span>Data / rótulo</span>
-                <input type="text" id="new-news-date" placeholder="Hoje" />
-              </label>
-            </div>
-            <label class="field">
-              <span>Título da novidade</span>
-              <input type="text" id="new-news-title" placeholder="Ex.: Novo cabo de cobre reforçado" />
-            </label>
-            <label class="field">
-              <span>Resumo</span>
-              <textarea id="new-news-summary" rows="2" placeholder="Descreva em poucas linhas o que mudou."></textarea>
-            </label>
-            <button type="button" class="btn btn-verdigris btn-sm" id="add-news-btn">Adicionar à lista</button>
-          </div>
+        <!-- ============================================================ -->
+        <!-- CRIADOR ABA 4: HISTÓRICO DE VERSÕES (BEDROCK UI / MOD ENERGIA)-->
+        <!-- ============================================================ -->
+        <div class="admin-pane" id="admin-pane-historico" hidden>
+          <p class="admin-help-text">
+            Todas as atualizações enviadas aparecem aqui e na seção de Novidades lá embaixo no site. Você pode remover itens antigos se quiser.
+          </p>
 
           <div class="admin-news-lists">
             <div>
-              <h4 class="admin-group-title">Bedrock UI</h4>
+              <h4 class="admin-group-title">Histórico — Bedrock UI</h4>
               <div class="admin-news-items" id="admin-list-bedrock"></div>
             </div>
             <div>
-              <h4 class="admin-group-title">Mod Energia</h4>
+              <h4 class="admin-group-title">Histórico — Mod Energia</h4>
               <div class="admin-news-items" id="admin-list-energia"></div>
             </div>
           </div>
-        </div>
-
-        <!-- Admin Tab 4: Geral -->
-        <div class="admin-pane" id="admin-pane-geral" hidden>
-          <label class="field">
-            <span>Nome do site / servidor</span>
-            <input type="text" id="edit-site-name" placeholder="Forja & Núcleo" />
-          </label>
-          <label class="field">
-            <span>Subtítulo no topo</span>
-            <input type="text" id="edit-site-subtitle" placeholder="Portal oficial do servidor" />
-          </label>
         </div>
 
         <p class="admin-feedback" id="admin-save-feedback" hidden></p>

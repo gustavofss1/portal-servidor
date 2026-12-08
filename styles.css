@@ -861,7 +861,39 @@ a {
   margin: 0;
   font-size: 0.93rem;
   color: var(--ink-mist);
-  line-height: 1.55;
+  line-height: 1.58;
+  white-space: pre-line;
+}
+
+.news-both-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface-iron);
+  color: var(--ink-mist);
+}
+
+.news-entry-foot {
+  margin-top: 10px;
+}
+
+.news-download-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--copper-bright);
+  text-decoration: none;
+}
+
+.news-column-bedrock .news-download-link {
+  color: var(--verdigris-bright);
+}
+
+.news-download-link:hover {
+  text-decoration: underline;
 }
 
 .news-empty {
@@ -1480,14 +1512,192 @@ a {
   margin: 4px 0;
 }
 
-.add-news-box {
+.add-news-box,
+.creator-card,
+.video-upload-card {
   padding: 16px;
   background: var(--surface-recess);
   border: 1px solid var(--edge-hairline);
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
+  gap: 13px;
+}
+
+.upload-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.upload-dropzone {
+  position: relative;
+  border: 1.5px dashed var(--edge-strong);
+  border-radius: var(--radius-md);
+  background: rgba(26, 32, 36, 0.7);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.is-dragover {
+  border-color: var(--copper);
+  background: rgba(224, 122, 47, 0.08);
+}
+
+.upload-dropzone.has-file {
+  border-style: solid;
+  border-color: rgba(46, 184, 138, 0.55);
+  background: rgba(46, 184, 138, 0.07);
+}
+
+.upload-dropzone-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  padding: 20px 16px;
+  cursor: pointer;
+}
+
+.upload-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--copper-bright);
+}
+
+.upload-dropzone.has-file .upload-icon {
+  color: var(--verdigris-bright);
+}
+
+.upload-dropzone-title {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-chalk);
+}
+
+.upload-dropzone-sub {
+  font-size: 0.8rem;
+  color: var(--ink-ash);
+  max-width: 52ch;
+}
+
+.btn-clear-file {
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid rgba(224, 79, 68, 0.4);
+  border-radius: 4px;
+  color: #f38077;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.upload-dropzone .btn-clear-file {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.btn-clear-file:hover {
+  background: var(--redstone-tint);
+}
+
+/* 3-way mod selector: Bedrock UI / Mod Energia / Os 2 */
+.mod-choice-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mod-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--edge-strong);
+  background: var(--surface-basalt);
+  color: var(--ink-mist);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.mod-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mod-choice-bedrock:has(input:checked) {
+  border-color: var(--verdigris);
+  background: var(--verdigris-tint);
+  color: var(--verdigris-bright);
+}
+
+.mod-choice-energia:has(input:checked) {
+  border-color: var(--copper);
+  background: var(--copper-tint);
+  color: var(--copper-bright);
+}
+
+.mod-choice-both:has(input:checked) {
+  border-color: var(--ink-chalk);
+  background: var(--surface-iron);
+  color: var(--ink-chalk);
+}
+
+.creator-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
+}
+
+.video-upload-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.upload-slot-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--surface-iron);
+  color: var(--ink-ash);
+}
+
+.upload-slot-badge.has-file {
+  background: var(--verdigris-tint);
+  color: var(--verdigris-bright);
+}
+
+.upload-slot-badge.is-warn {
+  background: var(--amber-tint);
+  color: var(--amber);
+}
+
+.upload-row-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .admin-news-lists {
@@ -1691,7 +1901,8 @@ a {
   }
 
   .form-grid-2,
-  .form-grid-3 {
+  .form-grid-3,
+  .mod-choice-group {
     grid-template-columns: minmax(0, 1fr);
   }
 

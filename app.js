@@ -6,6 +6,9 @@
     repoMeta: 'portal_servidor_gh_meta',
   };
 
+  const MAX_DIRECT_UPLOAD_BYTES = 45 * 1024 * 1024; // 45 MB (limite prático seguro via GitHub Contents API)
+  const WARN_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB (aviso de envio grande)
+
   const DEFAULT_CONFIG = {
     site: {
       name: 'Forja & Núcleo',
@@ -121,9 +124,16 @@
     draftConfig: null,
     activeTab: 'pacote',
     newsFilter: 'all',
-    serverState: 'checking', // 'checking' | 'online' | 'offline' | 'unconfigured'
+    serverState: 'checking',
     lastStatusData: null,
     statusTimer: null,
+    pendingFiles: {
+      pack: null,
+      videoWorld: null,
+      videoZalith1: null,
+      videoZalith2: null,
+    },
+    pendingReleaseLinked: false,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -139,7 +149,13 @@
       const val = override[key];
       if (Array.isArray(val)) {
         out[key] = structuredClone(val);
-      } else if (val && typeof val === 'object' && base[key] && typeof base[key] === 'object' && !Array.isArray(base[key])) {
+      } else if (
+        val &&
+        typeof val === 'object' &&
+        base[key] &&
+        typeof base[key] === 'object' &&
+        !Array.isArray(base[key])
+      ) {
         out[key] = deepMerge(base[key], val);
       } else if (val !== undefined) {
         out[key] = val;
@@ -167,13 +183,21 @@
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => {
       el.hidden = true;
-    }, 2800);
+    }, 3000);
   }
 
   function formatNowTime() {
     return new Date().toLocaleTimeString('pt-BR', {
       hour: '2-digit',
       minute: '2-digit',
+    });
+  }
+
+  function formatDatePT() {
+    return new Date().toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
     });
   }
 
@@ -186,6 +210,23 @@
     });
   }
 
+  function formatFileSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function sanitizeFilename(name) {
+    return (name || 'arquivo')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase();
+  }
+
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let binary = '';
@@ -195,10 +236,31 @@
     return btoa(binary);
   }
 
-  function isSafeHttpUrl(url) {
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const commaIdx = result.indexOf(',');
+        if (commaIdx === -1) {
+          reject(new Error('Não foi possível ler o arquivo selecionado.'));
+          return;
+        }
+        resolve(result.slice(commaIdx + 1));
+      };
+      reader.onerror = () => reject(new Error('Falha ao ler arquivo do aparelho.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function isSafeDownloadUrl(url) {
     if (!url || typeof url !== 'string') return false;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('blob:') || trimmed.startsWith('uploads/') || trimmed.startsWith('./uploads/')) {
+      return true;
+    }
     try {
-      const parsed = new URL(url.trim());
+      const parsed = new URL(trimmed);
       return parsed.protocol === 'https:' || parsed.protocol === 'http:';
     } catch {
       return false;
@@ -206,14 +268,17 @@
   }
 
   /* ========================================================================
-     Parser inteligente de Vídeo (YouTube, Google Drive, Vimeo, MP4)
+     Parser inteligente de Vídeo (YouTube, Google Drive, Vimeo, MP4/Blob)
      ======================================================================== */
 
   function parseVideoSource(rawUrl) {
     const url = (rawUrl || '').trim();
     if (!url) return { type: 'empty' };
 
-    // YouTube watch / share / shorts / embed
+    if (url.startsWith('blob:')) {
+      return { type: 'video', src: url };
+    }
+
     const ytMatch = url.match(
       /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
     );
@@ -227,7 +292,6 @@
       };
     }
 
-    // Google Drive file link
     const driveMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
     if (driveMatch) {
       return {
@@ -236,7 +300,6 @@
       };
     }
 
-    // Vimeo
     const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
     if (vimeoMatch) {
       return {
@@ -245,12 +308,11 @@
       };
     }
 
-    // Vídeo direto (.mp4 / .webm / .ogg)
-    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url) && isSafeHttpUrl(url)) {
+    if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url) && isSafeDownloadUrl(url)) {
       return { type: 'video', src: url };
     }
 
-    if (isSafeHttpUrl(url)) {
+    if (isSafeDownloadUrl(url)) {
       return { type: 'external', url };
     }
 
@@ -320,6 +382,7 @@
       const video = document.createElement('video');
       video.src = parsed.src;
       video.controls = true;
+      video.playsInline = true;
       video.preload = 'metadata';
       video.poster = posterFallback;
       container.appendChild(video);
@@ -355,11 +418,10 @@
       return;
     }
 
-    // Estado ainda sem vídeo configurado — limpo e convidativo
     const placeholderBtn = document.createElement('button');
     placeholderBtn.type = 'button';
     placeholderBtn.className = 'video-poster-btn';
-    placeholderBtn.setAttribute('aria-label', `Configurar vídeo: ${label}`);
+    placeholderBtn.setAttribute('aria-label', `Enviar vídeo: ${label}`);
 
     const img = document.createElement('img');
     img.className = 'video-poster-img';
@@ -376,11 +438,11 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
       </span>
       <span class="video-poster-caption">Vídeo tutorial em breve</span>
-      <span class="video-placeholder-note">Administrador: adicione o link do YouTube ou Google Drive na Área Admin.</span>
+      <span class="video-placeholder-note">Criador: envie o vídeo ou cole o link na Página do Criador.</span>
     `;
 
     placeholderBtn.append(img, overlay, center);
-    placeholderBtn.addEventListener('click', () => openAdminModal('pacote'));
+    placeholderBtn.addEventListener('click', () => openAdminModal('videos'));
     container.appendChild(placeholderBtn);
   }
 
@@ -391,7 +453,6 @@
   function renderSite() {
     const cfg = state.config;
 
-    // Cabeçalho e rodapé
     document.title = `${cfg.site.name} — Portal do Servidor`;
     $('site-name').textContent = cfg.site.name;
     $('site-subtitle').textContent = cfg.site.subtitle;
@@ -409,13 +470,19 @@
 
     const downloadBtn = $('world-download-btn');
     const downloadNote = $('world-download-note');
-    if (isSafeHttpUrl(cfg.worldPack.downloadUrl)) {
+    if (isSafeDownloadUrl(cfg.worldPack.downloadUrl)) {
       downloadBtn.href = cfg.worldPack.downloadUrl.trim();
       downloadBtn.dataset.ready = 'true';
+      if (cfg.worldPack.fileName) {
+        downloadBtn.setAttribute('download', cfg.worldPack.fileName);
+      } else {
+        downloadBtn.removeAttribute('download');
+      }
       downloadNote.hidden = true;
     } else {
       downloadBtn.href = '#pacote';
       downloadBtn.dataset.ready = 'false';
+      downloadBtn.removeAttribute('download');
     }
 
     renderVideoStage(
@@ -424,15 +491,15 @@
       cfg.worldPack.tutorialTitle || 'Vídeo tutorial do Pacote de Mundo'
     );
 
-    // Novidades (Bedrock UI e Mod Energia)
-    renderNewsFeed($('bedrock-news-list'), cfg.news.bedrockUi || [], 'bedrock');
-    renderNewsFeed($('energia-news-list'), cfg.news.modEnergia || [], 'energia');
+    // Histórico / Novidades (Bedrock UI e Mod Energia)
+    renderNewsFeed($('bedrock-news-list'), cfg.news.bedrockUi || []);
+    renderNewsFeed($('energia-news-list'), cfg.news.modEnergia || []);
     $('bedrock-count').textContent = String((cfg.news.bedrockUi || []).length);
     $('energia-count').textContent = String((cfg.news.modEnergia || []).length);
     applyNewsFilter(state.newsFilter);
 
     // Aba 2: Chave Acesso Servidor
-    $('server-access-key').textContent = cfg.server.accessKey || 'Defina a chave na Área Admin';
+    $('server-access-key').textContent = cfg.server.accessKey || 'Defina a chave na Página do Criador';
     $('server-access-hint').textContent = cfg.server.accessHint || '';
     $('server-edition-tag').textContent =
       cfg.server.edition === 'bedrock' ? 'Bedrock Edition' : 'Java Edition';
@@ -443,7 +510,7 @@
     $('zalith-description').textContent = cfg.zalith.description || '';
     $('zalith-official-label').textContent =
       cfg.zalith.officialButtonLabel || 'Abrir site oficial do Zalith Launcher 2';
-    $('zalith-official-link').href = isSafeHttpUrl(cfg.zalith.officialUrl)
+    $('zalith-official-link').href = isSafeDownloadUrl(cfg.zalith.officialUrl)
       ? cfg.zalith.officialUrl.trim()
       : 'https://github.com/ZalithLauncher/ZalithLauncher2/releases';
     $('zalith-security-tip').textContent = cfg.zalith.securityTip || '';
@@ -472,7 +539,7 @@
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'news-empty';
-      empty.textContent = 'Nenhuma novidade publicada nesta seção ainda.';
+      empty.textContent = 'Nenhuma atualização registrada nesta seção ainda.';
       container.appendChild(empty);
       return;
     }
@@ -490,6 +557,12 @@
         ver.textContent = item.version;
         meta.appendChild(ver);
       }
+      if (item.bothMods) {
+        const bothBadge = document.createElement('span');
+        bothBadge.className = 'news-both-badge';
+        bothBadge.textContent = 'Bedrock UI + Mod Energia';
+        meta.appendChild(bothBadge);
+      }
       if (item.date) {
         const dt = document.createElement('span');
         dt.className = 'news-date';
@@ -499,13 +572,30 @@
 
       const title = document.createElement('h4');
       title.className = 'news-entry-title';
-      title.textContent = item.title || 'Atualização';
+      title.textContent = item.title || (item.version ? `Atualização ${item.version}` : 'Atualização');
 
       const summary = document.createElement('p');
       summary.className = 'news-entry-summary';
       summary.textContent = item.summary || '';
 
       article.append(meta, title, summary);
+
+      if (isSafeDownloadUrl(item.downloadUrl)) {
+        const foot = document.createElement('div');
+        foot.className = 'news-entry-foot';
+        const link = document.createElement('a');
+        link.className = 'news-download-link';
+        link.href = item.downloadUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        if (item.fileName) link.setAttribute('download', item.fileName);
+        link.textContent = item.fileSize
+          ? `Baixar arquivo desta versão (${item.fileSize})`
+          : 'Baixar arquivo desta versão';
+        foot.appendChild(link);
+        article.appendChild(foot);
+      }
+
       container.appendChild(article);
     }
   }
@@ -636,7 +726,6 @@
   async function fetchMcStatus(address, edition) {
     const isBedrock = edition === 'bedrock';
 
-    // Primária: mcstatus.io (CORS liberado para navegadores)
     try {
       const endpoint = `https://api.mcstatus.io/v2/status/${isBedrock ? 'bedrock' : 'java'}/${encodeURIComponent(address)}`;
       const res = await fetch(endpoint, { cache: 'no-store' });
@@ -651,10 +740,9 @@
         };
       }
     } catch {
-      // Cai para fallback abaixo
+      // Fallback abaixo
     }
 
-    // Fallback: mcsrvstat.us v3
     const fallbackUrl = `https://api.mcsrvstat.us/${isBedrock ? 'bedrock/' : ''}3/${encodeURIComponent(address)}`;
     const res2 = await fetch(fallbackUrl, { cache: 'no-store' });
     if (!res2.ok) throw new Error('Falha ao consultar API de status');
@@ -678,7 +766,7 @@
         status: 'unconfigured',
         playersText: '—',
         versionText: '—',
-        motd: 'Troque o endereço de exemplo na Área Admin pelo IP real do servidor para consultar online/offline automaticamente.',
+        motd: 'Troque o endereço de exemplo na Página do Criador pelo IP real do servidor para consultar online/offline automaticamente.',
         headerText: 'IP pendente',
       });
       return;
@@ -787,7 +875,7 @@
   }
 
   /* ========================================================================
-     Painel Admin com Token Pessoal do GitHub
+     Página do Criador — Upload de Pacote, Vídeos, Histórico e Token GitHub
      ======================================================================== */
 
   function getSavedToken() {
@@ -799,7 +887,7 @@
       const raw = localStorage.getItem(STORAGE_KEYS.repoMeta);
       if (raw) return JSON.parse(raw);
     } catch {
-      // ignora erro de parse
+      // ignora
     }
     const detected = detectGitHubPagesRepo();
     return {
@@ -810,20 +898,129 @@
   }
 
   function switchAdminTab(tabKey) {
+    const valid = ['pacote', 'videos', 'servidor', 'historico'];
+    const target = valid.includes(tabKey) ? tabKey : 'pacote';
     document.querySelectorAll('.admin-subtab').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.adminTab === tabKey);
+      btn.classList.toggle('is-active', btn.dataset.adminTab === target);
     });
-    ['servidor', 'pacote', 'novidades', 'geral'].forEach((k) => {
+    valid.forEach((k) => {
       const pane = $(`admin-pane-${k}`);
       if (!pane) return;
-      const active = k === tabKey;
+      const active = k === target;
       pane.hidden = !active;
       pane.classList.toggle('is-active', active);
     });
   }
 
-  function openAdminModal(initialTab = 'servidor') {
+  function clearPendingFiles() {
+    state.pendingFiles = {
+      pack: null,
+      videoWorld: null,
+      videoZalith1: null,
+      videoZalith2: null,
+    };
+    state.pendingReleaseLinked = false;
+
+    const inputs = ['upload-pack-file', 'upload-video-world', 'upload-video-zalith1', 'upload-video-zalith2'];
+    inputs.forEach((id) => {
+      const el = $(id);
+      if (el) el.value = '';
+    });
+
+    updatePackDropzoneUI();
+    updateVideoSlotUI('videoWorld', 'badge-video-world', 'clear-video-world-btn');
+    updateVideoSlotUI('videoZalith1', 'badge-video-zalith1', 'clear-video-zalith1-btn');
+    updateVideoSlotUI('videoZalith2', 'badge-video-zalith2', 'clear-video-zalith2-btn');
+  }
+
+  function updatePackDropzoneUI() {
+    const file = state.pendingFiles.pack;
+    const zone = $('pack-dropzone');
+    const titleEl = $('pack-file-label');
+    const metaEl = $('pack-file-meta');
+    const clearBtn = $('clear-pack-file-btn');
+
+    if (!file) {
+      zone.classList.remove('has-file');
+      titleEl.textContent = 'Escolher arquivo do Pacote de Mundo';
+      metaEl.textContent =
+        'Aceita .zip, .mrpack, .jar, .mcpack — envio direto até 45 MB (acima disso, cole o link abaixo)';
+      clearBtn.hidden = true;
+      return;
+    }
+
+    const sizeStr = formatFileSize(file.size);
+    zone.classList.add('has-file');
+    titleEl.textContent = `${file.name} (${sizeStr})`;
+    clearBtn.hidden = false;
+
+    if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
+      metaEl.textContent =
+        `Este arquivo tem ${sizeStr} e passa do limite de 45 MB do envio direto pelo GitHub. Suba no Google Drive ou GitHub Releases e cole o link abaixo.`;
+    } else if (file.size > WARN_UPLOAD_BYTES) {
+      metaEl.textContent =
+        `Pronto para enviar (${sizeStr}). Arquivo grande — mantenha a aba aberta até concluir o envio.`;
+    } else {
+      metaEl.textContent =
+        `Pronto para enviar para o site (${sizeStr}). Escolha a categoria, versão e o que mudou abaixo.`;
+    }
+  }
+
+  function updateVideoSlotUI(slotKey, badgeId, clearBtnId) {
+    const file = state.pendingFiles[slotKey];
+    const badge = $(badgeId);
+    const clearBtn = $(clearBtnId);
+
+    badge.className = 'upload-slot-badge';
+    if (!file) {
+      badge.textContent = 'Sem arquivo pendente';
+      clearBtn.hidden = true;
+      return;
+    }
+
+    const sizeStr = formatFileSize(file.size);
+    clearBtn.hidden = false;
+    if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
+      badge.textContent = `${file.name} (${sizeStr}) — acima de 45 MB (use link YouTube/Drive)`;
+      badge.classList.add('is-warn');
+    } else {
+      badge.textContent = `Pronto: ${file.name} (${sizeStr})`;
+      badge.classList.add('has-file');
+    }
+  }
+
+  function handlePackFileSelected(file) {
+    if (!file) return;
+    state.pendingFiles.pack = file;
+    $('edit-world-size').value = formatFileSize(file.size);
+    updatePackDropzoneUI();
+    if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
+      setAdminFeedback(
+        `O arquivo "${file.name}" tem ${formatFileSize(file.size)}. O envio direto no GitHub aceita até 45 MB — para arquivos maiores, suba no Google Drive/MediaFire e cole o link no campo abaixo.`,
+        'error'
+      );
+    } else {
+      $('admin-save-feedback').hidden = true;
+    }
+  }
+
+  function handleVideoFileSelected(slotKey, file, badgeId, clearBtnId) {
+    if (!file) return;
+    state.pendingFiles[slotKey] = file;
+    updateVideoSlotUI(slotKey, badgeId, clearBtnId);
+    if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
+      setAdminFeedback(
+        `O vídeo "${file.name}" tem ${formatFileSize(file.size)} (limite do envio direto: 45 MB). Para vídeos longos, suba no YouTube (Não listado) ou Google Drive e cole o link.`,
+        'error'
+      );
+    } else {
+      $('admin-save-feedback').hidden = true;
+    }
+  }
+
+  function openAdminModal(initialTab = 'pacote') {
     state.draftConfig = structuredClone(state.config);
+    clearPendingFiles();
     populateAdminForm();
     switchAdminTab(initialTab);
     $('admin-save-feedback').hidden = true;
@@ -834,7 +1031,7 @@
   function closeAdminModal() {
     $('admin-modal').hidden = true;
     document.body.style.overflow = '';
-    if (window.location.hash === '#admin') {
+    if (window.location.hash === '#admin' || window.location.hash === '#criador') {
       history.replaceState(null, '', `#${state.activeTab}`);
     }
   }
@@ -853,13 +1050,43 @@
     const statusEl = $('token-connection-status');
     statusEl.className = 'admin-help-text';
     if (token) {
-      statusEl.textContent = 'Token salvo neste aparelho. Clique em "Conectar" para testar ou salve direto.';
+      statusEl.textContent = 'Token salvo neste aparelho. Pronto para enviar arquivos e publicar.';
       statusEl.classList.add('is-ok');
     } else {
-      statusEl.textContent = 'Seu token fica salvo apenas neste aparelho — ninguém mais tem acesso.';
+      statusEl.textContent =
+        'Seu token fica salvo apenas neste aparelho — ninguém mais consegue enviar ou alterar arquivos.';
     }
 
-    // Servidor & Aviso
+    // Aba 1: Enviar Pacote de Mundo
+    $('edit-world-download-url').value =
+      cfg.worldPack.downloadUrl && !cfg.worldPack.downloadUrl.startsWith('blob:')
+        ? cfg.worldPack.downloadUrl
+        : '';
+    $('edit-world-mc').value = cfg.worldPack.mcVersion || '';
+    $('edit-world-size').value = cfg.worldPack.fileSize || '';
+    $('edit-world-desc').value = cfg.worldPack.description || '';
+    $('release-version-input').value = '';
+    $('release-title-input').value = '';
+    $('release-changelog-input').value = '';
+    $('release-pending-note').textContent =
+      'Ao clicar em "Salvar e publicar no site", o arquivo e o histórico vão juntos para o ar.';
+
+    // Aba 2: Vídeos
+    $('edit-world-video').value =
+      cfg.worldPack.tutorialVideoUrl && !cfg.worldPack.tutorialVideoUrl.startsWith('blob:')
+        ? cfg.worldPack.tutorialVideoUrl
+        : '';
+    $('edit-zalith-video-1').value =
+      cfg.zalith.downloadTutorial?.videoUrl && !cfg.zalith.downloadTutorial.videoUrl.startsWith('blob:')
+        ? cfg.zalith.downloadTutorial.videoUrl
+        : '';
+    $('edit-zalith-video-2').value =
+      cfg.zalith.setupTutorial?.videoUrl && !cfg.zalith.setupTutorial.videoUrl.startsWith('blob:')
+        ? cfg.zalith.setupTutorial.videoUrl
+        : '';
+    $('edit-zalith-url').value = cfg.zalith.officialUrl || '';
+
+    // Aba 3: Servidor & Aviso + Geral
     $('edit-offline-notice').value = cfg.server.offlineNotice || '';
     $('edit-offline-title').value = cfg.server.offlineNoticeTitle || 'Aviso do servidor';
     $('edit-always-show-notice').checked = Boolean(cfg.server.alwaysShowNotice);
@@ -867,20 +1094,6 @@
     $('edit-status-address').value = cfg.server.statusAddress || '';
     $('edit-server-edition').value = cfg.server.edition || 'java';
     $('edit-access-hint').value = cfg.server.accessHint || '';
-
-    // Pacote & Vídeos
-    $('edit-world-download-url').value = cfg.worldPack.downloadUrl || '';
-    $('edit-world-version').value = cfg.worldPack.version || '';
-    $('edit-world-size').value = cfg.worldPack.fileSize || '';
-    $('edit-world-mc').value = cfg.worldPack.mcVersion || '';
-    $('edit-world-desc').value = cfg.worldPack.description || '';
-    $('edit-world-video').value = cfg.worldPack.tutorialVideoUrl || '';
-
-    $('edit-zalith-url').value = cfg.zalith.officialUrl || '';
-    $('edit-zalith-video-1').value = cfg.zalith.downloadTutorial?.videoUrl || '';
-    $('edit-zalith-video-2').value = cfg.zalith.setupTutorial?.videoUrl || '';
-
-    // Geral
     $('edit-site-name').value = cfg.site.name || '';
     $('edit-site-subtitle').value = cfg.site.subtitle || '';
 
@@ -899,7 +1112,7 @@
     if (!items.length) {
       const p = document.createElement('p');
       p.className = 'admin-help-text';
-      p.textContent = 'Nenhum item cadastrado.';
+      p.textContent = 'Nenhuma versão no histórico.';
       container.appendChild(p);
       return;
     }
@@ -913,11 +1126,13 @@
 
       const title = document.createElement('div');
       title.className = 'admin-news-row-title';
-      title.textContent = item.title;
+      title.textContent = item.title || item.version || 'Atualização';
 
       const meta = document.createElement('div');
       meta.className = 'admin-news-row-meta';
-      meta.textContent = [item.version, item.date].filter(Boolean).join(' • ');
+      meta.textContent = [item.version, item.date, item.bothMods ? 'Os 2 mods' : '']
+        .filter(Boolean)
+        .join(' • ');
 
       info.append(title, meta);
 
@@ -933,6 +1148,104 @@
       row.append(info, delBtn);
       container.appendChild(row);
     });
+  }
+
+  function getSelectedModTarget() {
+    const checked = document.querySelector('input[name="release-mod-target"]:checked');
+    return checked ? checked.value : 'both';
+  }
+
+  /**
+   * Se o criador preencheu versão + texto do que mudou (e opcionalmente um arquivo),
+   * registra essa atualização no topo do histórico (Bedrock UI, Mod Energia ou Os 2)
+   * e atualiza versão/tamanho do Pacote de Mundo.
+   */
+  function applyPendingReleaseToDraft({ requireFields = false, downloadUrlOverride = null } = {}) {
+    const version = $('release-version-input').value.trim();
+    const changelog = $('release-changelog-input').value.trim();
+    const customTitle = $('release-title-input').value.trim();
+    const target = getSelectedModTarget();
+    const packFile = state.pendingFiles.pack;
+    const externalUrl = $('edit-world-download-url').value.trim();
+    const sizeText = $('edit-world-size').value.trim() || (packFile ? formatFileSize(packFile.size) : '');
+
+    if (!version && !changelog) {
+      if (requireFields) {
+        setAdminFeedback(
+          'Preencha o número da versão e o texto do que mudou para registrar no histórico.',
+          'error'
+        );
+        return false;
+      }
+      return true;
+    }
+
+    if (!version || !changelog) {
+      setAdminFeedback(
+        'Para adicionar ao histórico, informe tanto o número da versão quanto o texto do que mudou.',
+        'error'
+      );
+      return false;
+    }
+
+    const entryDownloadUrl = downloadUrlOverride || externalUrl || '';
+    const entryBase = {
+      id: `rel-${Date.now()}`,
+      version,
+      date: formatDatePT(),
+      title: customTitle || `Atualização ${version}`,
+      summary: changelog,
+      bothMods: target === 'both',
+      fileSize: sizeText,
+      fileName: packFile ? packFile.name : '',
+      downloadUrl: entryDownloadUrl,
+      _attachPackUpload: Boolean(packFile && !downloadUrlOverride),
+    };
+
+    if (target === 'bedrockUi' || target === 'both') {
+      state.draftConfig.news.bedrockUi.unshift({ ...entryBase, id: `${entryBase.id}-b` });
+    }
+    if (target === 'modEnergia' || target === 'both') {
+      state.draftConfig.news.modEnergia.unshift({ ...entryBase, id: `${entryBase.id}-e` });
+    }
+
+    state.draftConfig.worldPack.version = version;
+    if (sizeText) state.draftConfig.worldPack.fileSize = sizeText;
+    if (entryDownloadUrl) state.draftConfig.worldPack.downloadUrl = entryDownloadUrl;
+    if (packFile) state.draftConfig.worldPack.fileName = packFile.name;
+
+    state.pendingReleaseLinked = true;
+    $('release-version-input').value = '';
+    $('release-title-input').value = '';
+    $('release-changelog-input').value = '';
+    renderAdminNewsLists();
+
+    const targetLabel =
+      target === 'both' ? 'Bedrock UI e Mod Energia' : target === 'bedrockUi' ? 'Bedrock UI' : 'Mod Energia';
+    $('release-pending-note').textContent = `Versão ${version} adicionada ao histórico (${targetLabel})!`;
+    return true;
+  }
+
+  function attachUploadedPackUrlToHistory(downloadUrl, fileName, fileSize) {
+    ['bedrockUi', 'modEnergia'].forEach((cat) => {
+      (state.draftConfig.news[cat] || []).forEach((item) => {
+        if (item._attachPackUpload) {
+          item.downloadUrl = downloadUrl;
+          item.fileName = fileName;
+          item.fileSize = fileSize;
+          delete item._attachPackUpload;
+        }
+      });
+    });
+  }
+
+  function stripInternalFlags(cfg) {
+    ['bedrockUi', 'modEnergia'].forEach((cat) => {
+      (cfg.news[cat] || []).forEach((item) => {
+        delete item._attachPackUpload;
+      });
+    });
+    return cfg;
   }
 
   function collectDraftFromForm() {
@@ -957,16 +1270,23 @@
       cfg.server.noticeUpdatedAt = formatDateTimePT();
     }
 
-    cfg.worldPack.downloadUrl = $('edit-world-download-url').value.trim();
-    cfg.worldPack.version = $('edit-world-version').value.trim();
-    cfg.worldPack.fileSize = $('edit-world-size').value.trim();
+    const typedDownloadUrl = $('edit-world-download-url').value.trim();
+    if (typedDownloadUrl) {
+      cfg.worldPack.downloadUrl = typedDownloadUrl;
+    }
+    const typedSize = $('edit-world-size').value.trim();
+    if (typedSize) cfg.worldPack.fileSize = typedSize;
     cfg.worldPack.mcVersion = $('edit-world-mc').value.trim();
     cfg.worldPack.description = $('edit-world-desc').value.trim();
-    cfg.worldPack.tutorialVideoUrl = $('edit-world-video').value.trim();
+
+    const vWorld = $('edit-world-video').value.trim();
+    if (vWorld || !state.pendingFiles.videoWorld) cfg.worldPack.tutorialVideoUrl = vWorld;
 
     cfg.zalith.officialUrl = $('edit-zalith-url').value.trim();
-    cfg.zalith.downloadTutorial.videoUrl = $('edit-zalith-video-1').value.trim();
-    cfg.zalith.setupTutorial.videoUrl = $('edit-zalith-video-2').value.trim();
+    const vZ1 = $('edit-zalith-video-1').value.trim();
+    if (vZ1 || !state.pendingFiles.videoZalith1) cfg.zalith.downloadTutorial.videoUrl = vZ1;
+    const vZ2 = $('edit-zalith-video-2').value.trim();
+    if (vZ2 || !state.pendingFiles.videoZalith2) cfg.zalith.setupTutorial.videoUrl = vZ2;
 
     return cfg;
   }
@@ -996,15 +1316,18 @@
     statusEl.className = 'admin-help-text';
 
     try {
-      const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-        },
-      });
+      const res = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+          },
+        }
+      );
 
       if (!res.ok) {
-        statusEl.textContent = `GitHub recusou a conexão (HTTP ${res.status}). Confira o token e o nome do repositório.`;
+        statusEl.textContent = `GitHub recusou a conexão (HTTP ${res.status}). Confira o token e o repositório.`;
         statusEl.className = 'admin-help-text is-err';
         return false;
       }
@@ -1017,7 +1340,7 @@
       $('forget-token-btn').hidden = false;
 
       if (canPush) {
-        statusEl.textContent = `Conectado em ${owner}/${repo} com permissão de escrita.`;
+        statusEl.textContent = `Conectado em ${owner}/${repo} com permissão de envio de arquivos.`;
         statusEl.className = 'admin-help-text is-ok';
       } else {
         statusEl.textContent =
@@ -1032,7 +1355,62 @@
     }
   }
 
-  async function publishConfigToGitHub() {
+  async function uploadBinaryToGitHub({ owner, repo, branch, token, repoPath, file, commitMessage }) {
+    if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
+      throw new Error(
+        `"${file.name}" tem ${formatFileSize(file.size)} e ultrapassa o limite de 45 MB do envio direto. Use um link externo (Google Drive / YouTube).`
+      );
+    }
+
+    const base64Content = await fileToBase64(file);
+    const encodedPath = repoPath.split('/').map(encodeURIComponent).join('/');
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+    };
+
+    let existingSha = null;
+    const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+      headers,
+      cache: 'no-store',
+    });
+    if (checkRes.ok) {
+      const info = await checkRes.json();
+      existingSha = info.sha;
+    }
+
+    const body = {
+      message: commitMessage,
+      content: base64Content,
+      branch,
+    };
+    if (existingSha) body.sha = existingSha;
+
+    const putRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    if (!putRes.ok) {
+      const errData = await putRes.json().catch(() => ({}));
+      throw new Error(errData.message || `Erro HTTP ${putRes.status} ao enviar ${file.name}`);
+    }
+
+    const data = await putRes.json();
+    return (
+      data.content?.download_url ||
+      `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${encodedPath}`
+    );
+  }
+
+  async function publishAllToGitHub() {
+    // Se preencheu versão + changelog e clicou direto em publicar, registra automaticamente no histórico
+    if (!applyPendingReleaseToDraft({ requireFields: false })) {
+      return;
+    }
+
     const updated = collectDraftFromForm();
     const owner = updated.site.githubOwner;
     const repo = updated.site.githubRepo;
@@ -1041,7 +1419,24 @@
 
     if (!token) {
       setAdminFeedback(
-        'Cole seu token do GitHub acima para publicar no ar, ou use "Visualizar agora" / "Baixar config.json".',
+        'Cole seu token do GitHub acima para enviar arquivos e publicar, ou clique em "Visualizar agora" para testar localmente.',
+        'error'
+      );
+      return;
+    }
+
+    // Valida tamanho de todos os arquivos pendentes antes de começar o envio
+    const queued = [
+      { key: 'pack', file: state.pendingFiles.pack, label: 'Pacote de Mundo' },
+      { key: 'videoWorld', file: state.pendingFiles.videoWorld, label: 'Vídeo do Pacote de Mundo' },
+      { key: 'videoZalith1', file: state.pendingFiles.videoZalith1, label: 'Vídeo 1 do Zalith' },
+      { key: 'videoZalith2', file: state.pendingFiles.videoZalith2, label: 'Vídeo 2 do Zalith' },
+    ].filter((q) => Boolean(q.file));
+
+    const oversized = queued.find((q) => q.file.size > MAX_DIRECT_UPLOAD_BYTES);
+    if (oversized) {
+      setAdminFeedback(
+        `${oversized.label} ("${oversized.file.name}" — ${formatFileSize(oversized.file.size)}) passa de 45 MB. Remova o arquivo e cole um link do Google Drive ou YouTube.`,
         'error'
       );
       return;
@@ -1053,17 +1448,97 @@
 
     const publishBtn = $('admin-publish-btn');
     publishBtn.disabled = true;
-    publishBtn.textContent = 'Publicando…';
-    setAdminFeedback('Enviando config.json atualizado para o GitHub…', '');
-
-    const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/config.json`;
-    const headers = {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-    };
+    publishBtn.textContent = 'Enviando…';
 
     try {
-      // 1. Busca o SHA atual do config.json (se existir)
+      const totalSteps = queued.length + 1;
+      let step = 0;
+
+      // 1. Envia Pacote de Mundo (se selecionado)
+      if (state.pendingFiles.pack) {
+        step += 1;
+        const f = state.pendingFiles.pack;
+        setAdminFeedback(
+          `(${step}/${totalSteps}) Enviando Pacote de Mundo "${f.name}" (${formatFileSize(f.size)})…`,
+          ''
+        );
+        const safeVer = sanitizeFilename(updated.worldPack.version || 'versao');
+        const safeName = sanitizeFilename(f.name);
+        const repoPath = `uploads/pacotes/${safeVer}-${Date.now()}-${safeName}`;
+        const rawUrl = await uploadBinaryToGitHub({
+          owner,
+          repo,
+          branch,
+          token,
+          repoPath,
+          file: f,
+          commitMessage: `Envia Pacote de Mundo ${updated.worldPack.version || ''} (${f.name})`,
+        });
+
+        updated.worldPack.downloadUrl = rawUrl;
+        updated.worldPack.fileName = f.name;
+        updated.worldPack.fileSize = formatFileSize(f.size);
+        attachUploadedPackUrlToHistory(rawUrl, f.name, formatFileSize(f.size));
+      }
+
+      // 2. Envia os vídeos selecionados
+      const videoSlots = [
+        {
+          key: 'videoWorld',
+          prefix: 'tutorial-pacote',
+          apply: (url) => {
+            updated.worldPack.tutorialVideoUrl = url;
+          },
+        },
+        {
+          key: 'videoZalith1',
+          prefix: 'zalith-baixar',
+          apply: (url) => {
+            updated.zalith.downloadTutorial.videoUrl = url;
+          },
+        },
+        {
+          key: 'videoZalith2',
+          prefix: 'zalith-configurar',
+          apply: (url) => {
+            updated.zalith.setupTutorial.videoUrl = url;
+          },
+        },
+      ];
+
+      for (const slot of videoSlots) {
+        const f = state.pendingFiles[slot.key];
+        if (!f) continue;
+        step += 1;
+        setAdminFeedback(
+          `(${step}/${totalSteps}) Enviando vídeo "${f.name}" (${formatFileSize(f.size)})…`,
+          ''
+        );
+        const safeName = sanitizeFilename(f.name);
+        const repoPath = `uploads/videos/${slot.prefix}-${Date.now()}-${safeName}`;
+        const rawUrl = await uploadBinaryToGitHub({
+          owner,
+          repo,
+          branch,
+          token,
+          repoPath,
+          file: f,
+          commitMessage: `Envia vídeo ${slot.prefix} (${f.name})`,
+        });
+        slot.apply(rawUrl);
+      }
+
+      // 3. Atualiza config.json com tudo + histórico
+      step += 1;
+      setAdminFeedback(`(${step}/${totalSteps}) Salvando histórico e configurações no site…`, '');
+
+      const cleanConfig = stripInternalFlags(structuredClone(updated));
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/config.json`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+      };
+
       let currentSha = null;
       const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, {
         headers,
@@ -1073,14 +1548,12 @@
         const fileInfo = await getRes.json();
         currentSha = fileInfo.sha;
       } else if (getRes.status !== 404) {
-        throw new Error(`Erro ao ler arquivo atual (HTTP ${getRes.status})`);
+        throw new Error(`Erro ao ler config.json atual (HTTP ${getRes.status})`);
       }
 
-      // 2. Faz o commit da nova configuração
-      const jsonString = `${JSON.stringify(updated, null, 2)}\n`;
       const payload = {
-        message: `Atualiza portal pelo Painel Admin (${formatDateTimePT()})`,
-        content: utf8ToBase64(jsonString),
+        message: `Atualiza portal pela Página do Criador (${formatDateTimePT()})`,
+        content: utf8ToBase64(`${JSON.stringify(cleanConfig, null, 2)}\n`),
         branch,
       };
       if (currentSha) payload.sha = currentSha;
@@ -1096,27 +1569,61 @@
         throw new Error(errBody.message || `HTTP ${putRes.status}`);
       }
 
-      state.config = structuredClone(updated);
+      state.config = structuredClone(cleanConfig);
+      state.draftConfig = structuredClone(cleanConfig);
+      clearPendingFiles();
       renderSite();
+      renderAdminNewsLists();
       checkServerStatus();
       setAdminFeedback(
-        'Salvo no GitHub! O site público atualiza automaticamente em cerca de 30 segundos.',
+        'Tudo enviado e salvo no GitHub! O site público atualiza automaticamente em cerca de 30 segundos.',
         'success'
       );
-      showToast('Alterações publicadas no GitHub!');
+      showToast('Arquivos e histórico publicados no site!');
     } catch (err) {
-      setAdminFeedback(
-        `Não foi possível salvar no GitHub: ${err.message}. Confira se o token tem permissão Contents: Read and write.`,
-        'error'
-      );
+      setAdminFeedback(`Não foi possível publicar: ${err.message}`, 'error');
     } finally {
       publishBtn.disabled = false;
       publishBtn.textContent = 'Salvar e publicar no site';
     }
   }
 
-  function downloadConfigJson() {
+  function applyLocalPreview() {
+    if (!applyPendingReleaseToDraft({ requireFields: false })) {
+      return;
+    }
+
     const updated = collectDraftFromForm();
+
+    // Cria URLs temporárias locais para testar downloads e vídeos enviados direto na pré-visualização!
+    if (state.pendingFiles.pack) {
+      const blobUrl = URL.createObjectURL(state.pendingFiles.pack);
+      const sizeStr = formatFileSize(state.pendingFiles.pack.size);
+      updated.worldPack.downloadUrl = blobUrl;
+      updated.worldPack.fileName = state.pendingFiles.pack.name;
+      updated.worldPack.fileSize = sizeStr;
+      attachUploadedPackUrlToHistory(blobUrl, state.pendingFiles.pack.name, sizeStr);
+    }
+    if (state.pendingFiles.videoWorld) {
+      updated.worldPack.tutorialVideoUrl = URL.createObjectURL(state.pendingFiles.videoWorld);
+    }
+    if (state.pendingFiles.videoZalith1) {
+      updated.zalith.downloadTutorial.videoUrl = URL.createObjectURL(state.pendingFiles.videoZalith1);
+    }
+    if (state.pendingFiles.videoZalith2) {
+      updated.zalith.setupTutorial.videoUrl = URL.createObjectURL(state.pendingFiles.videoZalith2);
+    }
+
+    state.config = stripInternalFlags(structuredClone(updated));
+    renderSite();
+    checkServerStatus();
+    closeAdminModal();
+    showToast('Pré-visualização aplicada nesta tela (ainda não enviado ao GitHub).');
+  }
+
+  function downloadConfigJson() {
+    applyPendingReleaseToDraft({ requireFields: false });
+    const updated = stripInternalFlags(structuredClone(collectDraftFromForm()));
     const blob = new Blob([`${JSON.stringify(updated, null, 2)}\n`], {
       type: 'application/json',
     });
@@ -1143,7 +1650,7 @@
         state.config = deepMerge(DEFAULT_CONFIG, remote);
       }
     } catch {
-      // Se abrir via file:// ou offline, mantém DEFAULT_CONFIG limpo
+      // Mantém DEFAULT_CONFIG se aberto offline / file://
     }
 
     const detected = detectGitHubPagesRepo();
@@ -1183,28 +1690,25 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // Botão de download sem URL configurada ainda
     $('world-download-btn').addEventListener('click', (e) => {
       if ($('world-download-btn').dataset.ready !== 'true') {
         e.preventDefault();
         const note = $('world-download-note');
         note.textContent =
-          'Link de download ainda não configurado. Abra a Área Admin no rodapé para colar o link do arquivo.';
+          'Arquivo ainda não enviado. Abra a Página do Criador no rodapé para enviar o Pacote de Mundo.';
         note.hidden = false;
       }
     });
 
-    // Filtros de novidades
     document.querySelectorAll('[data-news-filter]').forEach((btn) => {
       btn.addEventListener('click', () => applyNewsFilter(btn.dataset.newsFilter));
     });
 
-    // Copiar chave e atualizar status
     $('copy-key-btn').addEventListener('click', copyAccessKey);
     $('refresh-status-btn').addEventListener('click', checkServerStatus);
 
-    // Painel Admin
-    $('open-admin-btn').addEventListener('click', () => openAdminModal('servidor'));
+    // Página do Criador
+    $('open-admin-btn').addEventListener('click', () => openAdminModal('pacote'));
     $('close-admin-btn').addEventListener('click', closeAdminModal);
     $('admin-modal').addEventListener('click', (e) => {
       if (e.target === $('admin-modal')) closeAdminModal();
@@ -1233,43 +1737,64 @@
       btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
     });
 
-    $('add-news-btn').addEventListener('click', () => {
-      const cat = $('new-news-category').value;
-      const title = $('new-news-title').value.trim();
-      const summary = $('new-news-summary').value.trim();
-      const version = $('new-news-version').value.trim();
-      const date = $('new-news-date').value.trim() || 'Novo';
-
-      if (!title || !summary) {
-        setAdminFeedback('Preencha pelo menos o título e o resumo da novidade.', 'error');
-        return;
-      }
-
-      state.draftConfig.news[cat].unshift({
-        id: `${cat}-${Date.now()}`,
-        version,
-        date,
-        title,
-        summary,
+    // Upload Pacote de Mundo (clique + arrastar e soltar)
+    const packInput = $('upload-pack-file');
+    const packZone = $('pack-dropzone');
+    packInput.addEventListener('change', () => {
+      if (packInput.files?.[0]) handlePackFileSelected(packInput.files[0]);
+    });
+    ['dragenter', 'dragover'].forEach((evt) => {
+      packZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        packZone.classList.add('is-dragover');
       });
-
-      $('new-news-title').value = '';
-      $('new-news-summary').value = '';
-      $('new-news-version').value = '';
-      $('new-news-date').value = '';
-      $('admin-save-feedback').hidden = true;
-      renderAdminNewsLists();
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      packZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        packZone.classList.remove('is-dragover');
+      });
+    });
+    packZone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handlePackFileSelected(file);
+    });
+    $('clear-pack-file-btn').addEventListener('click', () => {
+      state.pendingFiles.pack = null;
+      packInput.value = '';
+      updatePackDropzoneUI();
     });
 
-    $('admin-preview-btn').addEventListener('click', () => {
-      state.config = structuredClone(collectDraftFromForm());
-      renderSite();
-      checkServerStatus();
-      closeAdminModal();
-      showToast('Pré-visualização aplicada nesta tela (ainda não publicado no GitHub).');
+    // Adicionar atualização ao histórico
+    $('add-release-draft-btn').addEventListener('click', () => {
+      if (applyPendingReleaseToDraft({ requireFields: true })) {
+        setAdminFeedback(
+          'Atualização adicionada ao histórico! Agora clique em "Salvar e publicar no site" (ou "Visualizar agora").',
+          'success'
+        );
+      }
     });
 
-    $('admin-publish-btn').addEventListener('click', publishConfigToGitHub);
+    // Upload dos 3 vídeos
+    const videoBindings = [
+      { inputId: 'upload-video-world', key: 'videoWorld', badgeId: 'badge-video-world', clearId: 'clear-video-world-btn' },
+      { inputId: 'upload-video-zalith1', key: 'videoZalith1', badgeId: 'badge-video-zalith1', clearId: 'clear-video-zalith1-btn' },
+      { inputId: 'upload-video-zalith2', key: 'videoZalith2', badgeId: 'badge-video-zalith2', clearId: 'clear-video-zalith2-btn' },
+    ];
+    videoBindings.forEach(({ inputId, key, badgeId, clearId }) => {
+      const input = $(inputId);
+      input.addEventListener('change', () => {
+        if (input.files?.[0]) handleVideoFileSelected(key, input.files[0], badgeId, clearId);
+      });
+      $(clearId).addEventListener('click', () => {
+        state.pendingFiles[key] = null;
+        input.value = '';
+        updateVideoSlotUI(key, badgeId, clearId);
+      });
+    });
+
+    $('admin-preview-btn').addEventListener('click', applyLocalPreview);
+    $('admin-publish-btn').addEventListener('click', publishAllToGitHub);
     $('admin-download-json-btn').addEventListener('click', downloadConfigJson);
 
     window.addEventListener('hashchange', handleHashRoute);
@@ -1277,8 +1802,8 @@
 
   function handleHashRoute() {
     const hash = (window.location.hash || '').replace('#', '').toLowerCase();
-    if (hash === 'admin') {
-      openAdminModal('servidor');
+    if (hash === 'admin' || hash === 'criador') {
+      openAdminModal('pacote');
       return;
     }
     if (['pacote', 'chave', 'zalith'].includes(hash)) {
@@ -1293,7 +1818,6 @@
     handleHashRoute();
     checkServerStatus();
 
-    // Atualiza o status automaticamente a cada 60 segundos enquanto a página estiver visível
     state.statusTimer = setInterval(() => {
       if (!document.hidden) checkServerStatus();
     }, 60000);
