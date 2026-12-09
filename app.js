@@ -115,6 +115,8 @@
     },
     editingCatId: null,
     editingRuleId: null,
+    tokenVerified: false,
+    verifiedToken: '',
   };
 
   const $ = (id) => document.getElementById(id);
@@ -937,14 +939,34 @@
     };
   }
 
-  function updateTokenBarUI(connected, labelText) {
-    const led = $('token-led');
-    const statusEl = $('token-connection-status');
-    led.className = 'status-led';
-    led.classList.add(connected ? 'status-online' : 'status-unconfigured');
-    statusEl.className = connected ? 'admin-help-text is-ok' : 'admin-help-text';
-    statusEl.textContent = labelText;
-    $('token-expand-area').hidden = connected;
+  function setAuthGateStatus(message, kind = '') {
+    const el = $('auth-gate-status');
+    if (!el) return;
+    el.textContent = message || '';
+    el.className = 'admin-help-text auth-gate-status';
+    if (kind) el.classList.add(`is-${kind}`);
+    el.hidden = !message;
+  }
+
+  function setAdminUnlocked(unlocked, labelText = '') {
+    state.tokenVerified = Boolean(unlocked);
+    const panel = $('admin-modal-panel');
+    if (panel) panel.classList.toggle('is-locked', !unlocked);
+    $('admin-modal-title').textContent = unlocked ? 'Página do Criador' : 'Acesso restrito';
+    $('admin-auth-gate').hidden = unlocked;
+    $('admin-workspace').hidden = !unlocked;
+    $('admin-modal-foot').hidden = !unlocked;
+
+    if (unlocked) {
+      const led = $('token-led');
+      const statusEl = $('token-connection-status');
+      if (led) led.className = 'status-led status-online';
+      if (statusEl) {
+        statusEl.className = 'admin-help-text is-ok';
+        statusEl.textContent = labelText || 'Conectado';
+      }
+      setAuthGateStatus('');
+    }
   }
 
   function switchAdminTab(tabKey) {
@@ -1046,7 +1068,24 @@
       picker.innerHTML = '';
       picker.hidden = true;
     }
+
+    const savedToken = getSavedToken();
+    const meta = getSavedRepoMeta();
     $('admin-modal').hidden = false;
+
+    if (savedToken && state.tokenVerified && state.verifiedToken === savedToken) {
+      setAdminUnlocked(true, `Conectado (${meta.owner}/${meta.repo})`);
+      return;
+    }
+
+    setAdminUnlocked(false);
+    if (savedToken) {
+      $('admin-gh-token').value = savedToken;
+      verifyGitHubToken({ silent: true });
+    } else {
+      setAuthGateStatus('');
+      setTimeout(() => $('admin-gh-token')?.focus(), 50);
+    }
   }
 
   function closeAdminModal() {
@@ -1065,14 +1104,7 @@
     $('admin-gh-repo').value = meta.repo;
     $('admin-gh-branch').value = meta.branch;
     $('admin-gh-token').value = token;
-    $('forget-token-btn').hidden = !token;
     $('repo-advanced-fields').hidden = true;
-
-    if (token) {
-      updateTokenBarUI(true, `GitHub conectado (${meta.owner}/${meta.repo})`);
-    } else {
-      updateTokenBarUI(false, 'Conecte seu token do GitHub');
-    }
 
     const wp = cfg.worldPack;
     const mobileUrl = wp.mobileDownloadUrl || wp.downloadUrl || '';
@@ -1650,46 +1682,71 @@
     el.hidden = false;
   }
 
-  async function verifyGitHubToken() {
+  async function verifyGitHubToken({ silent = false } = {}) {
     const owner = $('admin-gh-owner').value.trim() || 'gustavofss1';
     const repo = $('admin-gh-repo').value.trim() || 'portal-servidor';
     const branch = $('admin-gh-branch').value.trim() || 'main';
     const token = $('admin-gh-token').value.trim();
+    const btn = $('verify-token-btn');
 
     if (!token) {
-      setAdminFeedback('Cole seu token do GitHub.', 'error');
+      setAdminUnlocked(false);
+      setAuthGateStatus('Digite o token de acesso.', 'err');
       return false;
     }
 
-    $('token-connection-status').textContent = 'Conectando…';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Verificando…';
+    }
+    setAuthGateStatus('Verificando…');
 
     try {
       const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+        cache: 'no-store',
       });
 
       if (!res.ok) {
-        updateTokenBarUI(false, `Erro HTTP ${res.status} — confira o token`);
+        if (silent) {
+          localStorage.removeItem(STORAGE_KEYS.token);
+          $('admin-gh-token').value = '';
+        }
+        state.verifiedToken = '';
+        setAdminUnlocked(false);
+        setAuthGateStatus(silent ? 'Token expirado ou inválido.' : 'Token inválido.', 'err');
         return false;
       }
 
       const repoData = await res.json();
       const canPush = Boolean(repoData.permissions?.push);
 
+      if (!canPush) {
+        if (silent) {
+          localStorage.removeItem(STORAGE_KEYS.token);
+          $('admin-gh-token').value = '';
+        }
+        state.verifiedToken = '';
+        setAdminUnlocked(false);
+        setAuthGateStatus('Token sem permissão de edição.', 'err');
+        return false;
+      }
+
       localStorage.setItem(STORAGE_KEYS.token, token);
       localStorage.setItem(STORAGE_KEYS.repoMeta, JSON.stringify({ owner, repo, branch }));
-      $('forget-token-btn').hidden = false;
-
-      if (canPush) {
-        updateTokenBarUI(true, `GitHub conectado (${owner}/${repo})`);
-        showToast('GitHub conectado!');
-      } else {
-        updateTokenBarUI(false, 'Sem permissão Contents: Read and write');
-      }
-      return canPush;
+      state.verifiedToken = token;
+      setAdminUnlocked(true, `Conectado (${owner}/${repo})`);
+      if (!silent) showToast('Acesso liberado!');
+      return true;
     } catch {
-      updateTokenBarUI(false, 'Erro de conexão com o GitHub');
+      setAdminUnlocked(false);
+      setAuthGateStatus('Erro de conexão. Tente novamente.', 'err');
       return false;
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
     }
   }
 
@@ -1729,19 +1786,19 @@
   }
 
   async function publishAllToGitHub() {
+    const token = $('admin-gh-token').value.trim() || getSavedToken();
+    if (!state.tokenVerified || !token) {
+      setAdminUnlocked(false);
+      setAuthGateStatus('Informe o token para continuar.', 'err');
+      return;
+    }
+
     if (!applyPendingReleaseToDraft()) return;
 
     const updated = collectDraftFromForm();
     const owner = updated.site.githubOwner;
     const repo = updated.site.githubRepo;
     const branch = updated.site.githubBranch || 'main';
-    const token = $('admin-gh-token').value.trim() || getSavedToken();
-
-    if (!token) {
-      $('token-expand-area').hidden = false;
-      setAdminFeedback('Conecte seu token do GitHub para publicar.', 'error');
-      return;
-    }
 
     const queued = [
       { key: 'packMobile', file: state.pendingFiles.packMobile },
@@ -1881,6 +1938,7 @@
   }
 
   function applyLocalPreview() {
+    if (!state.tokenVerified) return;
     if (!applyPendingReleaseToDraft()) return;
     const updated = collectDraftFromForm();
 
@@ -1968,30 +2026,56 @@
     $('copy-key-btn').addEventListener('click', copyAccessKey);
     $('refresh-status-btn').addEventListener('click', checkServerStatus);
 
-    // Página do Criador
-    $('open-admin-btn').addEventListener('click', () => openAdminModal('pacote'));
+    // Acesso oculto ao Painel do Criador (5 toques no nome do rodapé, Ctrl+Shift+K ou #criador)
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    $('footer-brand-line').addEventListener('click', () => {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openAdminModal('pacote');
+        return;
+      }
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2200);
+    });
+
     $('close-admin-btn').addEventListener('click', closeAdminModal);
     $('admin-modal').addEventListener('click', (e) => {
       if (e.target === $('admin-modal')) closeAdminModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !$('admin-modal').hidden) closeAdminModal();
+      if (e.key === 'Escape' && !$('admin-modal').hidden) {
+        closeAdminModal();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openAdminModal('pacote');
+      }
     });
 
-    $('toggle-token-panel-btn').addEventListener('click', () => {
-      $('token-expand-area').hidden = !$('token-expand-area').hidden;
-    });
     $('toggle-repo-advanced-btn').addEventListener('click', () => {
       $('repo-advanced-fields').hidden = !$('repo-advanced-fields').hidden;
     });
 
-    $('verify-token-btn').addEventListener('click', verifyGitHubToken);
+    $('verify-token-btn').addEventListener('click', () => verifyGitHubToken());
+    $('admin-gh-token').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyGitHubToken();
+      }
+    });
     $('forget-token-btn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEYS.token);
+      state.verifiedToken = '';
       $('admin-gh-token').value = '';
-      $('forget-token-btn').hidden = true;
-      updateTokenBarUI(false, 'Conecte seu token do GitHub');
-      showToast('Token removido.');
+      setAdminUnlocked(false);
+      setAuthGateStatus('');
+      showToast('Sessão encerrada.');
+      setTimeout(() => $('admin-gh-token')?.focus(), 50);
     });
 
     document.querySelectorAll('.admin-subtab').forEach((btn) => {

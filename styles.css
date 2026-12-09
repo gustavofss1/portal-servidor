@@ -1246,40 +1246,24 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   padding-block: 18px;
 }
 
 .footer-copy {
   margin: 0;
+  padding: 4px 10px;
   font-size: 0.86rem;
   color: var(--ink-ash);
-}
-
-.admin-open-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  background: transparent;
-  border: 1px solid var(--edge-hairline);
-  border-radius: var(--radius-sm);
-  color: var(--ink-ash);
-  font-size: 0.84rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
-}
-
-.admin-open-btn:hover {
-  color: var(--ink-chalk);
-  border-color: var(--edge-strong);
-  background: var(--surface-basalt);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ==========================================================================
-   Admin Modal (GitHub Token Editor)
+   Admin Modal (GitHub Token Editor — bloqueado até validar token)
    ========================================================================== */
 
 .modal-backdrop {
@@ -1308,6 +1292,56 @@ a {
   border-radius: var(--radius-lg);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
   overflow: hidden;
+  transition: max-width 180ms ease;
+}
+
+.modal-panel.is-locked {
+  max-width: 400px;
+}
+
+.auth-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 6px 2px 4px;
+}
+
+.auth-gate-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 2px;
+  border-radius: 12px;
+  background: var(--surface-recess);
+  border: 1px solid var(--edge-hairline);
+  color: var(--verdigris-bright);
+  display: grid;
+  place-items: center;
+}
+
+.auth-gate-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.auth-gate-field {
+  width: 100%;
+}
+
+.auth-gate-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.auth-gate-status {
+  margin: 0;
+  text-align: center;
+}
+
+.admin-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .modal-head {
