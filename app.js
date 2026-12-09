@@ -18,11 +18,16 @@
     worldPack: {
       title: 'Pacote de Mundo',
       version: 'v2.4',
-      fileSize: '148 MB',
       mcVersion: 'Java 1.21.1',
+      mobileDownloadUrl: '',
+      mobileFileName: '',
+      mobileFileSize: '',
+      pcDownloadUrl: '',
+      pcFileName: '',
+      pcFileSize: '',
       downloadUrl: '',
       fileName: '',
-      downloadLabel: 'Baixar Pacote',
+      fileSize: '',
       tutorialTitle: 'Vídeo tutorial',
       tutorialVideoUrl: '',
     },
@@ -102,7 +107,8 @@
     serverState: 'checking',
     statusTimer: null,
     pendingFiles: {
-      pack: null,
+      packMobile: null,
+      packPc: null,
       videoWorld: null,
       videoZalith1: null,
       videoZalith2: null,
@@ -397,26 +403,48 @@
     $('site-name').textContent = cfg.site.name || 'Forja & Núcleo';
     $('footer-brand-line').textContent = cfg.site.name || 'Forja & Núcleo';
 
-    // Aba 1: Pacote de Mundo
-    $('world-title').textContent = cfg.worldPack.title || 'Pacote de Mundo';
-    $('world-version').textContent = cfg.worldPack.version || '—';
-    $('world-size').textContent = cfg.worldPack.fileSize || '—';
-    $('world-mc-version').textContent = cfg.worldPack.mcVersion || '—';
-    $('world-download-label').textContent = cfg.worldPack.downloadLabel || 'Baixar Pacote';
-    $('world-tutorial-title').textContent = cfg.worldPack.tutorialTitle || 'Vídeo tutorial';
+    // Aba 1: Pacote de Mundo (Celular + PC)
+    const wp = cfg.worldPack;
+    $('world-title').textContent = wp.title || 'Pacote de Mundo';
+    $('world-version').textContent = wp.version || '—';
+    $('world-mc-version').textContent = wp.mcVersion || '—';
+    $('world-tutorial-title').textContent = wp.tutorialTitle || 'Vídeo tutorial';
 
-    const downloadBtn = $('world-download-btn');
+    const mobileUrl = (wp.mobileDownloadUrl || wp.downloadUrl || '').trim();
+    const mobileSize = (wp.mobileFileSize || (wp.mobileDownloadUrl ? '' : wp.fileSize) || '').trim();
+    const mobileName = (wp.mobileFileName || (wp.mobileDownloadUrl ? '' : wp.fileName) || '').trim();
+
+    const pcUrl = (wp.pcDownloadUrl || '').trim();
+    const pcSize = (wp.pcFileSize || '').trim();
+    const pcName = (wp.pcFileName || '').trim();
+
+    const mobileBtn = $('world-download-mobile-btn');
+    const pcBtn = $('world-download-pc-btn');
     const downloadNote = $('world-download-note');
-    if (isSafeDownloadUrl(cfg.worldPack.downloadUrl)) {
-      downloadBtn.href = cfg.worldPack.downloadUrl.trim();
-      downloadBtn.dataset.ready = 'true';
-      if (cfg.worldPack.fileName) downloadBtn.setAttribute('download', cfg.worldPack.fileName);
-      else downloadBtn.removeAttribute('download');
-      downloadNote.hidden = true;
+    downloadNote.hidden = true;
+
+    $('world-download-mobile-label').textContent = mobileSize ? `Baixar Celular (${mobileSize})` : 'Baixar Celular';
+    if (isSafeDownloadUrl(mobileUrl)) {
+      mobileBtn.href = mobileUrl;
+      mobileBtn.dataset.ready = 'true';
+      if (mobileName) mobileBtn.setAttribute('download', mobileName);
+      else mobileBtn.removeAttribute('download');
     } else {
-      downloadBtn.href = '#pacote';
-      downloadBtn.dataset.ready = 'false';
-      downloadBtn.removeAttribute('download');
+      mobileBtn.href = '#pacote';
+      mobileBtn.dataset.ready = 'false';
+      mobileBtn.removeAttribute('download');
+    }
+
+    $('world-download-pc-label').textContent = pcSize ? `Baixar PC (${pcSize})` : 'Baixar PC';
+    if (isSafeDownloadUrl(pcUrl)) {
+      pcBtn.href = pcUrl;
+      pcBtn.dataset.ready = 'true';
+      if (pcName) pcBtn.setAttribute('download', pcName);
+      else pcBtn.removeAttribute('download');
+    } else {
+      pcBtn.href = '#pacote';
+      pcBtn.dataset.ready = 'false';
+      pcBtn.removeAttribute('download');
     }
 
     renderVideoStage(
@@ -606,20 +634,6 @@
         summary.className = 'news-entry-summary';
         summary.textContent = item.summary;
         article.append(summary);
-      }
-
-      if (isSafeDownloadUrl(item.downloadUrl)) {
-        const foot = document.createElement('div');
-        foot.className = 'news-entry-foot';
-        const link = document.createElement('a');
-        link.className = 'news-download-link';
-        link.href = item.downloadUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        if (item.fileName) link.setAttribute('download', item.fileName);
-        link.textContent = item.fileSize ? `Baixar (${item.fileSize})` : 'Baixar versão';
-        foot.appendChild(link);
-        article.appendChild(foot);
       }
 
       container.appendChild(article);
@@ -947,49 +961,35 @@
   }
 
   function clearPendingFiles() {
-    state.pendingFiles = { pack: null, videoWorld: null, videoZalith1: null, videoZalith2: null };
-    ['upload-pack-file', 'upload-video-world', 'upload-video-zalith1', 'upload-video-zalith2'].forEach((id) => {
+    state.pendingFiles = {
+      packMobile: null,
+      packPc: null,
+      videoWorld: null,
+      videoZalith1: null,
+      videoZalith2: null,
+    };
+    [
+      'upload-pack-mobile',
+      'upload-pack-pc',
+      'upload-video-world',
+      'upload-video-zalith1',
+      'upload-video-zalith2',
+    ].forEach((id) => {
       const el = $(id);
       if (el) el.value = '';
     });
-    updatePackDropzoneUI();
-    updateVideoSlotUI('videoWorld', 'badge-video-world', 'clear-video-world-btn');
-    updateVideoSlotUI('videoZalith1', 'badge-video-zalith1', 'clear-video-zalith1-btn');
-    updateVideoSlotUI('videoZalith2', 'badge-video-zalith2', 'clear-video-zalith2-btn');
+    updateFileSlotUI('packMobile', 'badge-pack-mobile', 'clear-pack-mobile-btn', 'Releases');
+    updateFileSlotUI('packPc', 'badge-pack-pc', 'clear-pack-pc-btn', 'Releases');
+    updateFileSlotUI('videoWorld', 'badge-video-world', 'clear-video-world-btn', 'link');
+    updateFileSlotUI('videoZalith1', 'badge-video-zalith1', 'clear-video-zalith1-btn', 'link');
+    updateFileSlotUI('videoZalith2', 'badge-video-zalith2', 'clear-video-zalith2-btn', 'link');
   }
 
-  function updatePackDropzoneUI() {
-    const file = state.pendingFiles.pack;
-    const zone = $('pack-dropzone');
-    const titleEl = $('pack-file-label');
-    const metaEl = $('pack-file-meta');
-    const clearBtn = $('clear-pack-file-btn');
-
-    if (!file) {
-      zone.classList.remove('has-file');
-      titleEl.textContent = 'Enviar arquivo (até 45 MB)';
-      metaEl.hidden = true;
-      clearBtn.hidden = true;
-      return;
-    }
-
-    const sizeStr = formatFileSize(file.size);
-    zone.classList.add('has-file');
-    titleEl.textContent = `${file.name} (${sizeStr})`;
-    clearBtn.hidden = false;
-
-    if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
-      metaEl.textContent = `Acima de 45 MB — use o botão "1. GitHub Releases (até 2 GB)" abaixo.`;
-      metaEl.hidden = false;
-    } else {
-      metaEl.hidden = true;
-    }
-  }
-
-  function updateVideoSlotUI(slotKey, badgeId, clearBtnId) {
+  function updateFileSlotUI(slotKey, badgeId, clearBtnId, fallbackHint = 'link') {
     const file = state.pendingFiles[slotKey];
     const badge = $(badgeId);
     const clearBtn = $(clearBtnId);
+    if (!badge || !clearBtn) return;
 
     badge.className = 'upload-slot-badge';
     if (!file) {
@@ -1002,7 +1002,7 @@
     badge.hidden = false;
     clearBtn.hidden = false;
     if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
-      badge.textContent = `${sizeStr} (>45 MB: use link)`;
+      badge.textContent = `${sizeStr} (>45 MB: use ${fallbackHint})`;
       badge.classList.add('is-warn');
     } else {
       badge.textContent = `${file.name} (${sizeStr})`;
@@ -1010,11 +1010,12 @@
     }
   }
 
-  function handlePackFileSelected(file) {
+  function handlePackFileSelected(slotKey, file, badgeId, clearBtnId, sizeInputId) {
     if (!file) return;
-    state.pendingFiles.pack = file;
-    $('edit-world-size').value = formatFileSize(file.size);
-    updatePackDropzoneUI();
+    state.pendingFiles[slotKey] = file;
+    const sizeInput = $(sizeInputId);
+    if (sizeInput) sizeInput.value = formatFileSize(file.size);
+    updateFileSlotUI(slotKey, badgeId, clearBtnId, 'Releases');
     if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
       setAdminFeedback(`Arquivo com ${formatFileSize(file.size)} (>45 MB). Use "1. GitHub Releases (até 2 GB)".`, 'error');
     } else {
@@ -1025,7 +1026,7 @@
   function handleVideoFileSelected(slotKey, file, badgeId, clearBtnId) {
     if (!file) return;
     state.pendingFiles[slotKey] = file;
-    updateVideoSlotUI(slotKey, badgeId, clearBtnId);
+    updateFileSlotUI(slotKey, badgeId, clearBtnId, 'link');
     if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
       setAdminFeedback(`Vídeo com ${formatFileSize(file.size)} (>45 MB). Cole link do YouTube ou Drive.`, 'error');
     } else {
@@ -1040,13 +1041,16 @@
     switchAdminTab(initialTab);
     $('admin-save-feedback').hidden = true;
     $('release-fetch-status').hidden = true;
+    const picker = $('release-assets-picker');
+    if (picker) {
+      picker.innerHTML = '';
+      picker.hidden = true;
+    }
     $('admin-modal').hidden = false;
-    document.body.style.overflow = 'hidden';
   }
 
   function closeAdminModal() {
     $('admin-modal').hidden = true;
-    document.body.style.overflow = '';
     if (window.location.hash === '#admin' || window.location.hash === '#criador') {
       history.replaceState(null, '', `#${state.activeTab}`);
     }
@@ -1070,18 +1074,24 @@
       updateTokenBarUI(false, 'Conecte seu token do GitHub');
     }
 
-    $('edit-world-download-url').value =
-      cfg.worldPack.downloadUrl && !cfg.worldPack.downloadUrl.startsWith('blob:') ? cfg.worldPack.downloadUrl : '';
-    $('edit-world-version').value = cfg.worldPack.version || '';
-    $('edit-world-mc').value = cfg.worldPack.mcVersion || '';
-    $('edit-world-size').value = cfg.worldPack.fileSize || '';
+    const wp = cfg.worldPack;
+    const mobileUrl = wp.mobileDownloadUrl || wp.downloadUrl || '';
+    const mobileSize = wp.mobileFileSize || (wp.mobileDownloadUrl ? '' : wp.fileSize) || '';
+
+    $('edit-world-version').value = wp.version || '';
+    $('edit-world-mc').value = wp.mcVersion || '';
+    $('edit-world-download-mobile').value = mobileUrl && !mobileUrl.startsWith('blob:') ? mobileUrl : '';
+    $('edit-world-size-mobile').value = mobileSize;
+    $('edit-world-download-pc').value =
+      wp.pcDownloadUrl && !wp.pcDownloadUrl.startsWith('blob:') ? wp.pcDownloadUrl : '';
+    $('edit-world-size-pc').value = wp.pcFileSize || '';
+
     $('mod-bedrock-version').value = '';
     $('mod-bedrock-title').value = '';
     $('mod-bedrock-desc').value = '';
     $('mod-energia-version').value = '';
     $('mod-energia-title').value = '';
     $('mod-energia-desc').value = '';
-    state.packTouched = false;
     updateModFormsVisibility();
 
     $('edit-world-video').value =
@@ -1544,12 +1554,6 @@
       return true;
     }
 
-    // Só vincula link de download no histórico se realmente estiver lançando um pacote novo
-    const packFile = state.pendingFiles.pack;
-    const typedUrl = $('edit-world-download-url').value.trim();
-    const prevSavedUrl = (state.config.worldPack.downloadUrl || '').trim();
-    const isNewPack = Boolean(packFile || state.packTouched || (typedUrl && typedUrl !== prevSavedUrl));
-    const sizeText = $('edit-world-size').value.trim() || (packFile ? formatFileSize(packFile.size) : '');
     const dateStr = formatDatePT();
     const nowId = Date.now();
     const bothAdded = addBedrock && addEnergia;
@@ -1562,10 +1566,6 @@
         title: bTitle,
         summary: bDesc,
         bothMods: bothAdded,
-        fileSize: isNewPack ? sizeText : '',
-        fileName: isNewPack ? (packFile ? packFile.name : state.draftConfig.worldPack.fileName || '') : '',
-        downloadUrl: isNewPack && !packFile ? typedUrl : '',
-        _attachPackUpload: Boolean(packFile),
       });
     }
 
@@ -1577,10 +1577,6 @@
         title: eTitle,
         summary: eDesc,
         bothMods: bothAdded,
-        fileSize: isNewPack ? sizeText : '',
-        fileName: isNewPack ? (packFile ? packFile.name : state.draftConfig.worldPack.fileName || '') : '',
-        downloadUrl: isNewPack && !packFile ? typedUrl : '',
-        _attachPackUpload: Boolean(packFile),
       });
     }
 
@@ -1592,19 +1588,6 @@
     $('mod-energia-desc').value = '';
     renderAdminNewsLists();
     return true;
-  }
-
-  function attachUploadedPackUrlToHistory(downloadUrl, fileName, fileSize) {
-    ['bedrockUi', 'modEnergia'].forEach((cat) => {
-      (state.draftConfig.news[cat] || []).forEach((item) => {
-        if (item._attachPackUpload) {
-          item.downloadUrl = downloadUrl;
-          item.fileName = fileName;
-          item.fileSize = fileSize;
-          delete item._attachPackUpload;
-        }
-      });
-    });
   }
 
   function stripInternalFlags(cfg) {
@@ -1633,13 +1616,18 @@
       cfg.server.noticeUpdatedAt = formatDateTimePT();
     }
 
-    const typedDownloadUrl = $('edit-world-download-url').value.trim();
-    if (typedDownloadUrl) cfg.worldPack.downloadUrl = typedDownloadUrl;
     const typedPackVersion = $('edit-world-version').value.trim();
     if (typedPackVersion) cfg.worldPack.version = typedPackVersion;
-    const typedSize = $('edit-world-size').value.trim();
-    if (typedSize) cfg.worldPack.fileSize = typedSize;
     cfg.worldPack.mcVersion = $('edit-world-mc').value.trim();
+
+    const mobileUrl = $('edit-world-download-mobile').value.trim();
+    const pcUrl = $('edit-world-download-pc').value.trim();
+    if (mobileUrl || !state.pendingFiles.packMobile) cfg.worldPack.mobileDownloadUrl = mobileUrl;
+    if (pcUrl || !state.pendingFiles.packPc) cfg.worldPack.pcDownloadUrl = pcUrl;
+    cfg.worldPack.mobileFileSize = $('edit-world-size-mobile').value.trim();
+    cfg.worldPack.pcFileSize = $('edit-world-size-pc').value.trim();
+    cfg.worldPack.downloadUrl = cfg.worldPack.mobileDownloadUrl || cfg.worldPack.pcDownloadUrl || '';
+    cfg.worldPack.fileSize = cfg.worldPack.mobileFileSize || cfg.worldPack.pcFileSize || '';
 
     const vWorld = $('edit-world-video').value.trim();
     if (vWorld || !state.pendingFiles.videoWorld) cfg.worldPack.tutorialVideoUrl = vWorld;
@@ -1756,7 +1744,8 @@
     }
 
     const queued = [
-      { key: 'pack', file: state.pendingFiles.pack },
+      { key: 'packMobile', file: state.pendingFiles.packMobile },
+      { key: 'packPc', file: state.pendingFiles.packPc },
       { key: 'videoWorld', file: state.pendingFiles.videoWorld },
       { key: 'videoZalith1', file: state.pendingFiles.videoZalith1 },
       { key: 'videoZalith2', file: state.pendingFiles.videoZalith2 },
@@ -1779,12 +1768,37 @@
       const totalSteps = queued.length + 1;
       let step = 0;
 
-      if (state.pendingFiles.pack) {
+      const packSlots = [
+        {
+          key: 'packMobile',
+          tag: 'celular',
+          apply: (url, f) => {
+            updated.worldPack.mobileDownloadUrl = url;
+            updated.worldPack.mobileFileName = f.name;
+            updated.worldPack.mobileFileSize = formatFileSize(f.size);
+            updated.worldPack.downloadUrl = url;
+            updated.worldPack.fileName = f.name;
+            updated.worldPack.fileSize = formatFileSize(f.size);
+          },
+        },
+        {
+          key: 'packPc',
+          tag: 'pc',
+          apply: (url, f) => {
+            updated.worldPack.pcDownloadUrl = url;
+            updated.worldPack.pcFileName = f.name;
+            updated.worldPack.pcFileSize = formatFileSize(f.size);
+          },
+        },
+      ];
+
+      for (const slot of packSlots) {
+        const f = state.pendingFiles[slot.key];
+        if (!f) continue;
         step += 1;
-        const f = state.pendingFiles.pack;
         setAdminFeedback(`(${step}/${totalSteps}) Enviando ${f.name}…`, '');
         const safeVer = sanitizeFilename(updated.worldPack.version || 'versao');
-        const repoPath = `uploads/pacotes/${safeVer}-${Date.now()}-${sanitizeFilename(f.name)}`;
+        const repoPath = `uploads/pacotes/${slot.tag}-${safeVer}-${Date.now()}-${sanitizeFilename(f.name)}`;
         const rawUrl = await uploadBinaryToGitHub({
           owner,
           repo,
@@ -1792,12 +1806,9 @@
           token,
           repoPath,
           file: f,
-          commitMessage: `Envia pacote ${updated.worldPack.version || ''}`,
+          commitMessage: `Envia pacote ${slot.tag} ${updated.worldPack.version || ''}`,
         });
-        updated.worldPack.downloadUrl = rawUrl;
-        updated.worldPack.fileName = f.name;
-        updated.worldPack.fileSize = formatFileSize(f.size);
-        attachUploadedPackUrlToHistory(rawUrl, f.name, formatFileSize(f.size));
+        slot.apply(rawUrl, f);
       }
 
       const videoSlots = [
@@ -1873,13 +1884,17 @@
     if (!applyPendingReleaseToDraft()) return;
     const updated = collectDraftFromForm();
 
-    if (state.pendingFiles.pack) {
-      const blobUrl = URL.createObjectURL(state.pendingFiles.pack);
-      const sizeStr = formatFileSize(state.pendingFiles.pack.size);
-      updated.worldPack.downloadUrl = blobUrl;
-      updated.worldPack.fileName = state.pendingFiles.pack.name;
-      updated.worldPack.fileSize = sizeStr;
-      attachUploadedPackUrlToHistory(blobUrl, state.pendingFiles.pack.name, sizeStr);
+    if (state.pendingFiles.packMobile) {
+      const f = state.pendingFiles.packMobile;
+      updated.worldPack.mobileDownloadUrl = URL.createObjectURL(f);
+      updated.worldPack.mobileFileName = f.name;
+      updated.worldPack.mobileFileSize = formatFileSize(f.size);
+    }
+    if (state.pendingFiles.packPc) {
+      const f = state.pendingFiles.packPc;
+      updated.worldPack.pcDownloadUrl = URL.createObjectURL(f);
+      updated.worldPack.pcFileName = f.name;
+      updated.worldPack.pcFileSize = formatFileSize(f.size);
     }
     if (state.pendingFiles.videoWorld) {
       updated.worldPack.tutorialVideoUrl = URL.createObjectURL(state.pendingFiles.videoWorld);
@@ -1932,13 +1947,18 @@
       $('page-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    $('world-download-btn').addEventListener('click', (e) => {
-      if ($('world-download-btn').dataset.ready !== 'true') {
-        e.preventDefault();
-        const note = $('world-download-note');
-        note.textContent = 'Nenhum arquivo enviado ainda.';
-        note.hidden = false;
-      }
+    [
+      { id: 'world-download-mobile-btn', label: 'Celular' },
+      { id: 'world-download-pc-btn', label: 'PC' },
+    ].forEach(({ id, label }) => {
+      $(id).addEventListener('click', (e) => {
+        if ($(id).dataset.ready !== 'true') {
+          e.preventDefault();
+          const note = $('world-download-note');
+          note.textContent = `Versão ${label} ainda não enviada.`;
+          note.hidden = false;
+        }
+      });
     });
 
     document.querySelectorAll('[data-news-filter]').forEach((btn) => {
@@ -1978,34 +1998,36 @@
       btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
     });
 
-    const packInput = $('upload-pack-file');
-    const packZone = $('pack-dropzone');
-    packInput.addEventListener('change', () => {
-      if (packInput.files?.[0]) handlePackFileSelected(packInput.files[0]);
-    });
-    ['dragenter', 'dragover'].forEach((evt) => {
-      packZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        packZone.classList.add('is-dragover');
+    // Upload Celular & PC (até 45 MB)
+    const packBindings = [
+      {
+        inputId: 'upload-pack-mobile',
+        key: 'packMobile',
+        badgeId: 'badge-pack-mobile',
+        clearId: 'clear-pack-mobile-btn',
+        sizeId: 'edit-world-size-mobile',
+      },
+      {
+        inputId: 'upload-pack-pc',
+        key: 'packPc',
+        badgeId: 'badge-pack-pc',
+        clearId: 'clear-pack-pc-btn',
+        sizeId: 'edit-world-size-pc',
+      },
+    ];
+    packBindings.forEach(({ inputId, key, badgeId, clearId, sizeId }) => {
+      const input = $(inputId);
+      input.addEventListener('change', () => {
+        if (input.files?.[0]) handlePackFileSelected(key, input.files[0], badgeId, clearId, sizeId);
       });
-    });
-    ['dragleave', 'drop'].forEach((evt) => {
-      packZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        packZone.classList.remove('is-dragover');
+      $(clearId).addEventListener('click', () => {
+        state.pendingFiles[key] = null;
+        input.value = '';
+        updateFileSlotUI(key, badgeId, clearId, 'Releases');
       });
-    });
-    packZone.addEventListener('drop', (e) => {
-      const file = e.dataTransfer?.files?.[0];
-      if (file) handlePackFileSelected(file);
-    });
-    $('clear-pack-file-btn').addEventListener('click', () => {
-      state.pendingFiles.pack = null;
-      packInput.value = '';
-      updatePackDropzoneUI();
     });
 
-    // GitHub Releases (até 2 GB)
+    // GitHub Releases (até 2 GB) — carrega arquivos para Celular e/ou PC
     $('open-gh-release-btn').addEventListener('click', () => {
       const owner = $('admin-gh-owner').value.trim() || state.config.site.githubOwner || 'gustavofss1';
       const repo = $('admin-gh-repo').value.trim() || state.config.site.githubRepo || 'portal-servidor';
@@ -2019,17 +2041,42 @@
         `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/new${params.toString() ? `?${params.toString()}` : ''}`;
     });
 
+    function assignReleaseAsset(platform, asset, tagName) {
+      const sizeStr = formatFileSize(asset.size);
+      if (platform === 'mobile') {
+        state.pendingFiles.packMobile = null;
+        $('upload-pack-mobile').value = '';
+        updateFileSlotUI('packMobile', 'badge-pack-mobile', 'clear-pack-mobile-btn', 'Releases');
+        $('edit-world-download-mobile').value = asset.browser_download_url;
+        if (sizeStr) $('edit-world-size-mobile').value = sizeStr;
+        state.draftConfig.worldPack.mobileFileName = asset.name;
+      } else {
+        state.pendingFiles.packPc = null;
+        $('upload-pack-pc').value = '';
+        updateFileSlotUI('packPc', 'badge-pack-pc', 'clear-pack-pc-btn', 'Releases');
+        $('edit-world-download-pc').value = asset.browser_download_url;
+        if (sizeStr) $('edit-world-size-pc').value = sizeStr;
+        state.draftConfig.worldPack.pcFileName = asset.name;
+      }
+      if (tagName && !$('edit-world-version').value.trim()) {
+        $('edit-world-version').value = tagName;
+      }
+    }
+
     $('fetch-gh-release-btn').addEventListener('click', async () => {
       const owner = $('admin-gh-owner').value.trim() || state.config.site.githubOwner || 'gustavofss1';
       const repo = $('admin-gh-repo').value.trim() || state.config.site.githubRepo || 'portal-servidor';
       const token = $('admin-gh-token').value.trim() || getSavedToken();
       const st = $('release-fetch-status');
+      const picker = $('release-assets-picker');
       const btn = $('fetch-gh-release-btn');
 
       btn.disabled = true;
       st.hidden = false;
       st.className = 'admin-help-text';
       st.textContent = 'Buscando…';
+      picker.innerHTML = '';
+      picker.hidden = true;
 
       try {
         const headers = { Accept: 'application/vnd.github+json' };
@@ -2041,34 +2088,77 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const releases = await res.json();
-        const found = Array.isArray(releases)
-          ? releases.find((r) => Array.isArray(r.assets) && r.assets.length > 0)
-          : null;
+        const allAssets = [];
+        if (Array.isArray(releases)) {
+          releases.forEach((rel) => {
+            (rel.assets || []).forEach((asset) => {
+              allAssets.push({ asset, tag: rel.tag_name || '' });
+            });
+          });
+        }
 
-        if (!found) {
+        if (!allAssets.length) {
           st.className = 'admin-help-text is-err';
           st.textContent = 'Nenhum arquivo publicado em Releases ainda.';
           return;
         }
 
-        const asset = found.assets[0];
-        const sizeStr = formatFileSize(asset.size);
-
-        state.pendingFiles.pack = null;
-        packInput.value = '';
-        updatePackDropzoneUI();
-
-        $('edit-world-download-url').value = asset.browser_download_url;
-        if (sizeStr) $('edit-world-size').value = sizeStr;
-        if (found.tag_name) {
-          $('edit-world-version').value = found.tag_name;
+        // Auto-preenche se o nome do arquivo indicar claramente celular ou pc
+        let autoMobile = false;
+        let autoPc = false;
+        for (const { asset, tag } of allAssets) {
+          const low = (asset.name || '').toLowerCase();
+          if (!autoMobile && /(celular|mobile|android|zalith|phone|cell)/.test(low)) {
+            assignReleaseAsset('mobile', asset, tag);
+            autoMobile = true;
+          } else if (!autoPc && /(^|[^a-z])(pc|desktop|windows|win|computador)([^a-z]|$)/.test(low)) {
+            assignReleaseAsset('pc', asset, tag);
+            autoPc = true;
+          }
         }
-        state.draftConfig.worldPack.fileName = asset.name;
-        state.packTouched = true;
 
+        // Mostra a lista dos últimos arquivos para atribuir com 1 clique em Celular ou PC
+        allAssets.slice(0, 8).forEach(({ asset, tag }) => {
+          const row = document.createElement('div');
+          row.className = 'release-asset-row';
+
+          const info = document.createElement('div');
+          info.className = 'release-asset-info';
+          info.textContent = asset.name;
+          const sz = document.createElement('span');
+          sz.className = 'release-asset-size';
+          sz.textContent = `(${formatFileSize(asset.size)})`;
+          info.appendChild(sz);
+
+          const btns = document.createElement('div');
+          btns.className = 'release-asset-btns';
+
+          const mBtn = document.createElement('button');
+          mBtn.type = 'button';
+          mBtn.className = 'btn btn-copper btn-sm';
+          mBtn.textContent = 'Celular';
+          mBtn.addEventListener('click', () => {
+            assignReleaseAsset('mobile', asset, tag);
+            showToast(`Celular: ${asset.name}`);
+          });
+
+          const pBtn = document.createElement('button');
+          pBtn.type = 'button';
+          pBtn.className = 'btn btn-verdigris btn-sm';
+          pBtn.textContent = 'PC';
+          pBtn.addEventListener('click', () => {
+            assignReleaseAsset('pc', asset, tag);
+            showToast(`PC: ${asset.name}`);
+          });
+
+          btns.append(mBtn, pBtn);
+          row.append(info, btns);
+          picker.appendChild(row);
+        });
+
+        picker.hidden = false;
         st.className = 'admin-help-text is-ok';
-        st.textContent = `Carregado: ${asset.name} (${sizeStr})`;
-        showToast(`${asset.name} (${sizeStr}) carregado!`);
+        st.textContent = `${allAssets.length} arquivo(s) encontrado(s) — toque em Celular ou PC:`;
       } catch (err) {
         st.className = 'admin-help-text is-err';
         st.textContent = `Erro ao buscar (${err.message}).`;
@@ -2102,7 +2192,7 @@
       $(clearId).addEventListener('click', () => {
         state.pendingFiles[key] = null;
         input.value = '';
-        updateVideoSlotUI(key, badgeId, clearId);
+        updateFileSlotUI(key, badgeId, clearId, 'link');
       });
     });
 

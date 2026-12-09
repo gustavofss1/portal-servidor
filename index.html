@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121619'/%3E%3Cpolygon points='16,4 27,10.5 27,21.5 16,28 5,21.5 5,10.5' fill='%231E262C' stroke='%23E07A2F' stroke-width='2'/%3E%3Cpolygon points='16,4 27,10.5 16,16.5 5,10.5' fill='%23E07A2F' fill-opacity='0.28'/%3E%3Cpolygon points='16,16.5 27,10.5 27,21.5 16,28' fill='%232EB88A' fill-opacity='0.35'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <div class="site-shell">
@@ -126,14 +126,10 @@
             <div class="world-hero-copy">
               <h1 class="page-heading" id="world-title">Pacote de Mundo</h1>
 
-              <dl class="specs-strip" aria-label="Versão e tamanho">
+              <dl class="specs-strip" aria-label="Versão do pacote">
                 <div class="spec-item">
                   <dt>Versão</dt>
                   <dd id="world-version">v2.4</dd>
-                </div>
-                <div class="spec-item">
-                  <dt>Tamanho</dt>
-                  <dd id="world-size">148 MB</dd>
                 </div>
                 <div class="spec-item">
                   <dt>Minecraft</dt>
@@ -141,18 +137,33 @@
                 </div>
               </dl>
 
-              <div class="hero-actions">
+              <div class="hero-actions hero-downloads">
                 <a
                   href="#pacote"
                   class="btn btn-copper btn-lg"
-                  id="world-download-btn"
+                  id="world-download-mobile-btn"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <path d="M10 3V13M10 13L6 9M10 13L14 9M3.5 16.5H16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="5.5" y="2.5" width="9" height="15" rx="2" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M8.8 14.5H11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
                   </svg>
-                  <span id="world-download-label">Baixar Pacote</span>
+                  <span id="world-download-mobile-label">Baixar Celular</span>
+                </a>
+
+                <a
+                  href="#pacote"
+                  class="btn btn-verdigris btn-lg"
+                  id="world-download-pc-btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <rect x="2.5" y="3.5" width="15" height="10" rx="1.8" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M7 16.5H13M10 13.5V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                  <span id="world-download-pc-label">Baixar PC</span>
                 </a>
               </div>
               <p class="inline-feedback" id="world-download-note" hidden></p>
@@ -444,23 +455,62 @@
           <div class="creator-card">
             <span class="admin-group-title">Pacote de Mundo</span>
 
-            <div class="upload-dropzone" id="pack-dropzone">
-              <input
-                type="file"
-                id="upload-pack-file"
-                class="upload-file-input"
-                accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
-              />
-              <label for="upload-pack-file" class="upload-dropzone-label">
-                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 16V5M12 5L7.5 9.5M12 5L16.5 9.5M4 18.5H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span class="upload-dropzone-title" id="pack-file-label">Enviar arquivo (até 45 MB)</span>
-                <span class="upload-dropzone-sub" id="pack-file-meta" hidden></span>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Versão do pacote</span>
+                <input type="text" id="edit-world-version" placeholder="v2.5" />
               </label>
-              <button type="button" class="btn-clear-file" id="clear-pack-file-btn" hidden>Limpar</button>
+              <label class="field">
+                <span>Minecraft</span>
+                <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
+              </label>
             </div>
 
+            <!-- Celular -->
+            <div class="pack-platform-card pack-platform-mobile">
+              <div class="video-upload-card-head">
+                <span class="mod-entry-tag mod-tag-energia">Versão Celular</span>
+                <div class="upload-row-compact">
+                  <span class="upload-slot-badge" id="badge-pack-mobile" hidden></span>
+                  <input
+                    type="file"
+                    id="upload-pack-mobile"
+                    class="upload-file-input"
+                    accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
+                  />
+                  <label for="upload-pack-mobile" class="btn btn-slate btn-sm">Enviar (≤45 MB)</label>
+                  <button type="button" class="btn-clear-file" id="clear-pack-mobile-btn" hidden>✕</button>
+                </div>
+              </div>
+              <div class="pack-link-row">
+                <input type="url" class="compact-input" id="edit-world-download-mobile" placeholder="Link Celular (https://...)" />
+                <input type="text" class="compact-input pack-size-input" id="edit-world-size-mobile" placeholder="92 MB" />
+              </div>
+            </div>
+
+            <!-- PC -->
+            <div class="pack-platform-card pack-platform-pc">
+              <div class="video-upload-card-head">
+                <span class="mod-entry-tag mod-tag-bedrock">Versão PC</span>
+                <div class="upload-row-compact">
+                  <span class="upload-slot-badge" id="badge-pack-pc" hidden></span>
+                  <input
+                    type="file"
+                    id="upload-pack-pc"
+                    class="upload-file-input"
+                    accept=".zip,.mrpack,.mcpack,.mcworld,.rar,.7z,.jar,.tar,.gz"
+                  />
+                  <label for="upload-pack-pc" class="btn btn-slate btn-sm">Enviar (≤45 MB)</label>
+                  <button type="button" class="btn-clear-file" id="clear-pack-pc-btn" hidden>✕</button>
+                </div>
+              </div>
+              <div class="pack-link-row">
+                <input type="url" class="compact-input" id="edit-world-download-pc" placeholder="Link PC (https://...)" />
+                <input type="text" class="compact-input pack-size-input" id="edit-world-size-pc" placeholder="110 MB" />
+              </div>
+            </div>
+
+            <!-- Arquivos > 45 MB via GitHub Releases (até 2 GB) -->
             <div class="release-helper-actions">
               <a
                 href="https://github.com/gustavofss1/portal-servidor/releases/new"
@@ -472,30 +522,11 @@
                 1. GitHub Releases (até 2 GB)
               </a>
               <button type="button" class="btn btn-verdigris btn-sm" id="fetch-gh-release-btn">
-                2. Puxar último arquivo
+                2. Puxar arquivos
               </button>
             </div>
             <p class="admin-help-text" id="release-fetch-status" hidden></p>
-
-            <label class="field">
-              <span>Link de download</span>
-              <input type="url" id="edit-world-download-url" placeholder="https://..." />
-            </label>
-
-            <div class="form-grid-3">
-              <label class="field">
-                <span>Versão do pacote</span>
-                <input type="text" id="edit-world-version" placeholder="v2.5" />
-              </label>
-              <label class="field">
-                <span>Minecraft</span>
-                <input type="text" id="edit-world-mc" placeholder="Java 1.21.1" />
-              </label>
-              <label class="field">
-                <span>Tamanho</span>
-                <input type="text" id="edit-world-size" placeholder="92 MB" />
-              </label>
-            </div>
+            <div class="release-assets-picker" id="release-assets-picker" hidden></div>
           </div>
 
           <!-- Versão / Novidade dos Mods (independente de lançar pacote novo) -->
@@ -716,6 +747,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=11" defer></script>
+  <script src="app.js?v=12" defer></script>
 </body>
 </html>
