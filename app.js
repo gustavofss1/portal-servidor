@@ -654,6 +654,9 @@
       const active = btn.dataset.tab === target;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active && typeof btn.scrollIntoView === 'function') {
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     });
 
     valid.forEach((key) => {
@@ -663,6 +666,9 @@
       panel.hidden = !active;
       panel.classList.toggle('is-active', active);
     });
+
+    const scroller = $('page-scroll');
+    if (scroller) scroller.scrollTop = 0;
 
     if (updateHash && window.location.hash !== `#${target}`) {
       history.replaceState(null, '', `#${target}`);
@@ -1918,12 +1924,12 @@
     $('brand-home-link').addEventListener('click', (e) => {
       e.preventDefault();
       switchTab('pacote');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('page-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     $('header-status-btn').addEventListener('click', () => {
       switchTab('chave');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('page-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     $('world-download-btn').addEventListener('click', (e) => {
