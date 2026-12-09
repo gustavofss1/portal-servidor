@@ -431,6 +431,7 @@ a {
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
   transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease, color 140ms ease;
 }
 
@@ -586,15 +587,27 @@ a {
   gap: 12px;
 }
 
-/* Video Stage (Smart YouTube / Drive / MP4 / Clean Placeholder) */
+/* Video Stage (Smart YouTube / Drive / MP4 / Clean Placeholder — Vertical & Horizontal) */
 .video-shell {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--surface-recess);
+  background: #0a0d10;
   border: 1px solid var(--edge-strong);
+  transition: width 180ms ease;
+}
+
+.video-shell.is-vertical {
+  width: min(100%, 360px, calc(74vh * var(--video-ratio, 0.5625)));
+  width: min(100%, 360px, calc(74dvh * var(--video-ratio, 0.5625)));
+  align-self: center;
+  margin-inline: auto;
+}
+
+.video-shell.is-horizontal {
+  width: 100%;
 }
 
 .video-shell iframe,
@@ -605,6 +618,11 @@ a {
   height: 100%;
   border: 0;
   display: block;
+}
+
+.video-shell video {
+  object-fit: contain;
+  background: #0a0d10;
 }
 
 .video-poster-btn {
@@ -621,6 +639,10 @@ a {
   text-align: center;
   color: var(--ink-chalk);
   overflow: hidden;
+}
+
+.video-poster-btn.is-empty {
+  cursor: default;
 }
 
 .video-poster-img {
@@ -1190,6 +1212,7 @@ a {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+  align-items: start;
 }
 
 .tutorial-step {
@@ -2021,23 +2044,23 @@ a {
 
 .admin-feedback {
   margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  border: 1px solid var(--edge-hairline);
+  padding: 10px 22px;
+  font-size: 0.88rem;
+  border-top: 1px solid var(--edge-hairline);
   background: var(--surface-recess);
+  flex-shrink: 0;
 }
 
 .admin-feedback.is-success {
-  border-color: rgba(46, 184, 138, 0.45);
+  border-top-color: rgba(46, 184, 138, 0.45);
   color: var(--verdigris-bright);
-  background: rgba(46, 184, 138, 0.08);
+  background: rgba(46, 184, 138, 0.1);
 }
 
 .admin-feedback.is-error {
-  border-color: rgba(224, 79, 68, 0.45);
+  border-top-color: rgba(224, 79, 68, 0.45);
   color: #f38077;
-  background: rgba(224, 79, 68, 0.08);
+  background: rgba(224, 79, 68, 0.1);
 }
 
 .modal-foot {
@@ -2050,7 +2073,7 @@ a {
   border-top: 1px solid var(--edge-hairline);
   background: rgba(14, 18, 21, 0.55);
   flex-shrink: 0;
-  touch-action: none;
+  touch-action: manipulation;
 }
 
 .modal-foot-right {
@@ -2481,10 +2504,19 @@ a {
     padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
   }
 
+  .video-shell.is-vertical {
+    width: min(100%, 340px, calc(76vh * var(--video-ratio, 0.5625)));
+    width: min(100%, 340px, calc(76dvh * var(--video-ratio, 0.5625)));
+  }
+
   .modal-head,
   .modal-body,
   .modal-foot {
     padding: 14px 16px;
+  }
+
+  .admin-feedback {
+    padding: 10px 16px;
   }
 
   .modal-body {

@@ -117,6 +117,8 @@
     editingRuleId: null,
     tokenVerified: false,
     verifiedToken: '',
+    isPublishing: false,
+    lastConfigSha: '',
   };
 
   const $ = (id) => document.getElementById(id);
@@ -212,6 +214,19 @@
     return btoa(binary);
   }
 
+  function base64ToUtf8(b64) {
+    const binary = atob((b64 || '').replace(/\s+/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -256,6 +271,8 @@
       const id = ytMatch[1];
       return {
         type: 'youtube',
+        id,
+        isShorts: /youtube\.com\/shorts\//i.test(url),
         embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
         thumbUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       };
@@ -268,7 +285,11 @@
 
     const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
     if (vimeoMatch) {
-      return { type: 'iframe', embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+      return {
+        type: 'iframe',
+        embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}`,
+        vimeoUrl: `https://vimeo.com/${vimeoMatch[1]}`,
+      };
     }
 
     if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url) && isSafeDownloadUrl(url)) {
@@ -279,13 +300,59 @@
     return { type: 'empty' };
   }
 
+  function resetVideoAspect(container) {
+    container.classList.remove('is-vertical', 'is-horizontal');
+    container.style.aspectRatio = '';
+    container.style.removeProperty('--video-ratio');
+  }
+
+  function applyVideoAspect(container, width, height) {
+    if (!container || !width || !height) return;
+    const rawRatio = width / height;
+    const clampedRatio = Math.max(0.4, Math.min(2.4, rawRatio));
+    const isVertical = height > width;
+    container.style.aspectRatio = `${width} / ${height}`;
+    container.style.setProperty('--video-ratio', String(clampedRatio));
+    container.classList.toggle('is-vertical', isVertical);
+    container.classList.toggle('is-horizontal', !isVertical);
+  }
+
+  async function probeOEmbedAspect(container, token, oembedUrl) {
+    try {
+      const res = await fetch(oembedUrl);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (container.dataset.renderToken !== token) return;
+      if (data.width && data.height) {
+        applyVideoAspect(container, Number(data.width), Number(data.height));
+      }
+    } catch {
+      // mantém proporção padrão se oEmbed não estiver disponível
+    }
+  }
+
   function renderVideoStage(container, rawUrl, label) {
     if (!container) return;
+    const renderToken = String((Number(container.dataset.renderToken) || 0) + 1);
+    container.dataset.renderToken = renderToken;
     container.innerHTML = '';
+    resetVideoAspect(container);
+
     const posterFallback = container.dataset.poster || 'assets/hero-world.jpg';
     const parsed = parseVideoSource(rawUrl);
 
     if (parsed.type === 'youtube') {
+      if (parsed.isShorts) {
+        applyVideoAspect(container, 9, 16);
+      } else {
+        applyVideoAspect(container, 16, 9);
+        probeOEmbedAspect(
+          container,
+          renderToken,
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${parsed.id}`)}&format=json`
+        );
+      }
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'video-poster-btn';
@@ -326,6 +393,15 @@
     }
 
     if (parsed.type === 'iframe') {
+      applyVideoAspect(container, 16, 9);
+      if (parsed.vimeoUrl) {
+        probeOEmbedAspect(
+          container,
+          renderToken,
+          `https://vimeo.com/api/oembed.json?url=${encodeURIComponent(parsed.vimeoUrl)}`
+        );
+      }
+
       const iframe = document.createElement('iframe');
       iframe.src = parsed.embedUrl;
       iframe.title = label;
@@ -337,11 +413,24 @@
 
     if (parsed.type === 'video') {
       const video = document.createElement('video');
-      video.src = parsed.src;
+      const src = parsed.src;
+      video.src = !src.startsWith('blob:') && !src.includes('#') ? `${src}#t=0.001` : src;
       video.controls = true;
       video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
       video.preload = 'metadata';
-      video.poster = posterFallback;
+
+      const syncDimensions = () => {
+        if (container.dataset.renderToken !== renderToken) return;
+        if (video.videoWidth > 0 && video.videoHeight > 0) {
+          applyVideoAspect(container, video.videoWidth, video.videoHeight);
+        }
+      };
+      video.addEventListener('loadedmetadata', syncDimensions);
+      video.addEventListener('loadeddata', syncDimensions);
+      video.addEventListener('resize', syncDimensions);
+
       container.appendChild(video);
       return;
     }
@@ -367,10 +456,8 @@
       return;
     }
 
-    const placeholderBtn = document.createElement('button');
-    placeholderBtn.type = 'button';
-    placeholderBtn.className = 'video-poster-btn';
-    placeholderBtn.setAttribute('aria-label', label);
+    const placeholder = document.createElement('div');
+    placeholder.className = 'video-poster-btn is-empty';
 
     const img = document.createElement('img');
     img.className = 'video-poster-img';
@@ -389,9 +476,8 @@
       <span class="video-poster-caption">Em breve</span>
     `;
 
-    placeholderBtn.append(img, overlay, center);
-    placeholderBtn.addEventListener('click', () => openAdminModal('videos'));
-    container.appendChild(placeholderBtn);
+    placeholder.append(img, overlay, center);
+    container.appendChild(placeholder);
   }
 
   /* ========================================================================
@@ -966,6 +1052,9 @@
         statusEl.textContent = labelText || 'Conectado';
       }
       setAuthGateStatus('');
+    } else {
+      const fb = $('admin-save-feedback');
+      if (fb) fb.hidden = true;
     }
   }
 
@@ -1231,6 +1320,7 @@
         const saveBtn = document.createElement('button');
         saveBtn.type = 'button';
         saveBtn.className = 'btn btn-verdigris btn-sm';
+        saveBtn.dataset.inlineSave = 'true';
         saveBtn.textContent = 'Salvar';
         const doSaveCat = () => {
           const val = nameInput.value.trim();
@@ -1384,6 +1474,7 @@
             const saveRuleBtn = document.createElement('button');
             saveRuleBtn.type = 'button';
             saveRuleBtn.className = 'btn btn-verdigris btn-sm';
+            saveRuleBtn.dataset.inlineSave = 'true';
             saveRuleBtn.textContent = 'Salvar';
             saveRuleBtn.addEventListener('click', () => {
               const nextTitle = titleInput.value.trim();
@@ -1735,6 +1826,15 @@
       localStorage.setItem(STORAGE_KEYS.token, token);
       localStorage.setItem(STORAGE_KEYS.repoMeta, JSON.stringify({ owner, repo, branch }));
       state.verifiedToken = token;
+
+      const latest = await fetchLatestConfigFromGitHub({ owner, repo, branch, token });
+      if (latest?.config) {
+        state.config = structuredClone(latest.config);
+        state.draftConfig = structuredClone(latest.config);
+        populateAdminForm();
+        renderSite();
+      }
+
       setAdminUnlocked(true, `Conectado (${owner}/${repo})`);
       if (!silent) showToast('Acesso liberado!');
       return true;
@@ -1750,6 +1850,30 @@
     }
   }
 
+  async function fetchLatestConfigFromGitHub({ owner, repo, branch, token }) {
+    if (!owner || !repo || !token) return null;
+    try {
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/config.json`;
+      const res = await fetch(`${apiBase}?ref=${encodeURIComponent(branch || 'main')}&_=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data.content) return null;
+      const parsed = JSON.parse(base64ToUtf8(data.content));
+      state.lastConfigSha = data.sha || '';
+      return { config: deepMerge(DEFAULT_CONFIG, parsed), sha: data.sha || '' };
+    } catch {
+      return null;
+    }
+  }
+
+  function commitOpenRuleInlineEdit() {
+    const activeInlineSave = document.querySelector('[data-inline-save="true"]');
+    if (activeInlineSave) activeInlineSave.click();
+  }
+
   async function uploadBinaryToGitHub({ owner, repo, branch, token, repoPath, file, commitMessage }) {
     if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
       throw new Error(`"${file.name}" passa de 45 MB. Use GitHub Releases (até 2 GB).`);
@@ -1760,32 +1884,45 @@
     const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
     const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
 
-    let existingSha = null;
-    const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-    if (checkRes.ok) existingSha = (await checkRes.json()).sha;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      let existingSha = null;
+      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
+        headers,
+        cache: 'no-store',
+      });
+      if (checkRes.ok) existingSha = (await checkRes.json()).sha;
 
-    const body = { message: commitMessage, content: base64Content, branch };
-    if (existingSha) body.sha = existingSha;
+      const body = { message: commitMessage, content: base64Content, branch };
+      if (existingSha) body.sha = existingSha;
 
-    const putRes = await fetch(apiUrl, {
-      method: 'PUT',
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
 
-    if (!putRes.ok) {
+      if (putRes.ok) {
+        const data = await putRes.json();
+        return (
+          data.content?.download_url ||
+          `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${encodedPath}`
+        );
+      }
+
+      if (attempt < 3 && (putRes.status === 409 || putRes.status === 422 || putRes.status >= 500)) {
+        await sleep(450 * attempt);
+        continue;
+      }
+
       const errData = await putRes.json().catch(() => ({}));
       throw new Error(errData.message || `HTTP ${putRes.status}`);
     }
-
-    const data = await putRes.json();
-    return (
-      data.content?.download_url ||
-      `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${encodedPath}`
-    );
+    throw new Error('Falha ao enviar arquivo.');
   }
 
   async function publishAllToGitHub() {
+    if (state.isPublishing) return;
+
     const token = $('admin-gh-token').value.trim() || getSavedToken();
     if (!state.tokenVerified || !token) {
       setAdminUnlocked(false);
@@ -1793,6 +1930,7 @@
       return;
     }
 
+    commitOpenRuleInlineEdit();
     if (!applyPendingReleaseToDraft()) return;
 
     const updated = collectDraftFromForm();
@@ -1817,6 +1955,7 @@
     localStorage.setItem(STORAGE_KEYS.token, token);
     localStorage.setItem(STORAGE_KEYS.repoMeta, JSON.stringify({ owner, repo, branch }));
 
+    state.isPublishing = true;
     const publishBtn = $('admin-publish-btn');
     publishBtn.disabled = true;
     publishBtn.textContent = 'Publicando…';
@@ -1898,40 +2037,63 @@
       const cleanConfig = stripInternalFlags(structuredClone(updated));
       const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/config.json`;
       const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+      const encodedJson = utf8ToBase64(`${JSON.stringify(cleanConfig, null, 2)}\n`);
 
-      let currentSha = null;
-      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-      if (getRes.ok) currentSha = (await getRes.json()).sha;
+      let putData = null;
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        let currentSha = state.lastConfigSha || null;
+        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
+          headers,
+          cache: 'no-store',
+        });
+        if (getRes.ok) {
+          currentSha = (await getRes.json()).sha;
+        }
 
-      const payload = {
-        message: `Atualiza portal (${formatDateTimePT()})`,
-        content: utf8ToBase64(`${JSON.stringify(cleanConfig, null, 2)}\n`),
-        branch,
-      };
-      if (currentSha) payload.sha = currentSha;
+        const payload = {
+          message: `Atualiza portal (${formatDateTimePT()})`,
+          content: encodedJson,
+          branch,
+        };
+        if (currentSha) payload.sha = currentSha;
 
-      const putRes = await fetch(apiBase, {
-        method: 'PUT',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+        const putRes = await fetch(apiBase, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
 
-      if (!putRes.ok) {
+        if (putRes.ok) {
+          putData = await putRes.json();
+          break;
+        }
+
+        if (attempt < 3 && (putRes.status === 409 || putRes.status === 422 || putRes.status >= 500)) {
+          state.lastConfigSha = '';
+          await sleep(450 * attempt);
+          continue;
+        }
+
         const errBody = await putRes.json().catch(() => ({}));
         throw new Error(errBody.message || `HTTP ${putRes.status}`);
+      }
+
+      if (putData?.content?.sha) {
+        state.lastConfigSha = putData.content.sha;
       }
 
       state.config = structuredClone(cleanConfig);
       state.draftConfig = structuredClone(cleanConfig);
       clearPendingFiles();
+      populateAdminForm();
       renderSite();
-      renderAdminNewsLists();
       checkServerStatus();
       setAdminFeedback('Publicado! O site atualiza em ~30s.', 'success');
       showToast('Publicado!');
     } catch (err) {
       setAdminFeedback(`Erro: ${err.message}`, 'error');
     } finally {
+      state.isPublishing = false;
       publishBtn.disabled = false;
       publishBtn.textContent = 'Salvar e publicar';
     }
@@ -1939,6 +2101,7 @@
 
   function applyLocalPreview() {
     if (!state.tokenVerified) return;
+    commitOpenRuleInlineEdit();
     if (!applyPendingReleaseToDraft()) return;
     const updated = collectDraftFromForm();
 
@@ -1976,13 +2139,33 @@
      ======================================================================== */
 
   async function loadConfig() {
-    try {
-      const res = await fetch(`config.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) state.config = deepMerge(DEFAULT_CONFIG, await res.json());
-    } catch {
-      // mantém padrão
-    }
     const detected = detectGitHubPagesRepo();
+    const savedToken = getSavedToken();
+    let loadedFromApi = false;
+
+    if (savedToken) {
+      const meta = getSavedRepoMeta();
+      const latest = await fetchLatestConfigFromGitHub({
+        owner: detected?.owner || meta.owner,
+        repo: detected?.repo || meta.repo,
+        branch: meta.branch || 'main',
+        token: savedToken,
+      });
+      if (latest?.config) {
+        state.config = latest.config;
+        loadedFromApi = true;
+      }
+    }
+
+    if (!loadedFromApi) {
+      try {
+        const res = await fetch(`config.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) state.config = deepMerge(DEFAULT_CONFIG, await res.json());
+      } catch {
+        // mantém padrão
+      }
+    }
+
     if (detected) {
       state.config.site.githubOwner = detected.owner;
       state.config.site.githubRepo = detected.repo;
