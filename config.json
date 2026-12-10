@@ -205,6 +205,11 @@
           "id": "r-1796744913304",
           "title": "Invasão",
           "description": "A prefeitura pode ser invadida pela população, mas não destruída, só se o prefeito se trancar e precisa quebrar parede pra entrar"
+        },
+        {
+          "id": "r-1796920873475",
+          "title": "Consequências",
+          "description": "Descobrimento de regras do servidor acarretam em quarenta, expulsão ou banimento, descobrimento de regras do prefeito  nunca iram acarretar em consequências fora do jogo (as citadas a cima)"
         }
       ]
     }
