@@ -8,15 +8,15 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "23",
+    "version": "24",
     "mcVersion": "Java 1.21.1",
-    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111101/create2-para-zalith.zip",
+    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111145/create2-para-zalith.zip",
     "mobileFileName": "create2-para-zalith.zip",
     "mobileFileSize": "105.5 MB",
-    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111101/create2-para-zalith-mods-pc.zip",
+    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111145/create2-para-zalith-mods-pc.zip",
     "pcFileName": "create2-para-zalith-mods-pc.zip",
     "pcFileSize": "105.4 MB",
-    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111101/create2-para-zalith.zip",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111145/create2-para-zalith.zip",
     "fileName": "create2-para-zalith.zip",
     "fileSize": "105.5 MB",
     "tutorialTitle": "Como instalar o pacote",
@@ -41,6 +41,14 @@
       }
     ],
     "modEnergia": [
+      {
+        "id": "rel-1797000330215-e",
+        "version": "0.83.1",
+        "date": "11/12/2026",
+        "title": "Y e segurança",
+        "summary": "Novas normas de segurança do servidor;\nNovo app: Y.",
+        "bothMods": false
+      },
       {
         "id": "rel-1796997685200-e",
         "version": "0.81.0",
