@@ -8,17 +8,17 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "21",
+    "version": "22",
     "mcVersion": "Java 1.21.1",
-    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111046/create2-para-zalith.zip",
+    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111058/create2-para-zalith.zip",
     "mobileFileName": "create2-para-zalith.zip",
-    "mobileFileSize": "105.4 MB",
-    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111046/create2-para-zalith-mods-pc.zip",
+    "mobileFileSize": "105.5 MB",
+    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111058/create2-para-zalith-mods-pc.zip",
     "pcFileName": "create2-para-zalith-mods-pc.zip",
-    "pcFileSize": "105.2 MB",
-    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111046/create2-para-zalith.zip",
+    "pcFileSize": "105.4 MB",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612111058/create2-para-zalith.zip",
     "fileName": "create2-para-zalith.zip",
-    "fileSize": "105.4 MB",
+    "fileSize": "105.5 MB",
     "tutorialTitle": "Como instalar o pacote",
     "tutorialVideoUrl": "https://raw.githubusercontent.com/gustavofss1/portal-servidor/main/uploads/videos/tutorial-pacote-1796834473748-screen_recording_20261209_133805.mov",
     "downloadLabel": "Baixar Pacote de Mundo",
@@ -41,6 +41,14 @@
       }
     ],
     "modEnergia": [
+      {
+        "id": "rel-1796997519566-e",
+        "version": "0.81.0",
+        "date": "11/12/2026",
+        "title": "Policia e ajustes",
+        "summary": "Novas Fontes na impressora;\nescolha cargo;\npatinete elecrito e scooter;\nNova forma de fazer corante;\nanimação de carregando e lentidão para apps precisam de internet;\nnotificação;\npolicia e prisão,  algemas;",
+        "bothMods": false
+      },
       {
         "id": "rel-1796866241872-e",
         "version": "0.75.0",
