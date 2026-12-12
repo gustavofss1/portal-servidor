@@ -8,15 +8,15 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "31",
+    "version": "32",
     "mcVersion": "Java 1.21.1",
-    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121506/create2-para-zalith.zip",
+    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121559/create2-para-zalith.zip",
     "mobileFileName": "create2-para-zalith.zip",
     "mobileFileSize": "105.6 MB",
-    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121506/create2-para-zalith-mods-pc.zip",
+    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121559/create2-para-zalith-mods-pc.zip",
     "pcFileName": "create2-para-zalith-mods-pc.zip",
     "pcFileSize": "105.4 MB",
-    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121506/create2-para-zalith.zip",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121559/create2-para-zalith.zip",
     "fileName": "create2-para-zalith.zip",
     "fileSize": "105.6 MB",
     "tutorialTitle": "Como instalar o pacote",
@@ -28,6 +28,14 @@
   },
   "news": {
     "bedrockUi": [
+      {
+        "id": "rel-1797102017658-b",
+        "version": "0.2.5",
+        "date": "12/12/2026",
+        "title": "chat voz",
+        "summary": "Correções e melhorias.",
+        "bothMods": true
+      },
       {
         "id": "rel-1797098717091-b",
         "version": "0.2.4",
@@ -49,6 +57,14 @@
       }
     ],
     "modEnergia": [
+      {
+        "id": "rel-1797102017658-e",
+        "version": "0.86.8",
+        "date": "12/12/2026",
+        "title": "Passar posse barreira",
+        "summary": "Correções e melhorias.",
+        "bothMods": true
+      },
       {
         "id": "rel-1797098854118-e",
         "version": "0.86.7",
