@@ -8,15 +8,15 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "30",
+    "version": "31",
     "mcVersion": "Java 1.21.1",
-    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121504/create2-para-zalith.zip",
+    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121506/create2-para-zalith.zip",
     "mobileFileName": "create2-para-zalith.zip",
     "mobileFileSize": "105.6 MB",
-    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121504/create2-para-zalith-mods-pc.zip",
+    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121506/create2-para-zalith-mods-pc.zip",
     "pcFileName": "create2-para-zalith-mods-pc.zip",
     "pcFileSize": "105.4 MB",
-    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121504/create2-para-zalith.zip",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612121506/create2-para-zalith.zip",
     "fileName": "create2-para-zalith.zip",
     "fileSize": "105.6 MB",
     "tutorialTitle": "Como instalar o pacote",
@@ -49,6 +49,14 @@
       }
     ],
     "modEnergia": [
+      {
+        "id": "rel-1797098854118-e",
+        "version": "0.86.7",
+        "date": "12/12/2026",
+        "title": "ajustes de bugs",
+        "summary": "Correções e melhorias.",
+        "bothMods": false
+      },
       {
         "id": "rel-1797043881927-e",
         "version": "0.86.5",
