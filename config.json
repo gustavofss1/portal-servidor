@@ -8,23 +8,23 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "42",
+    "version": "43",
     "mcVersion": "Java 1.21.1",
-    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612162103/create2-para-zalith.zip",
+    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612171822/create2-para-zalith.zip",
     "mobileFileName": "create2-para-zalith.zip",
-    "mobileFileSize": "105.8 MB",
-    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612162103/create2-para-zalith-mods-pc.zip",
+    "mobileFileSize": "105.9 MB",
+    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612171822/create2-para-zalith-mods-pc.zip",
     "pcFileName": "create2-para-zalith-mods-pc.zip",
-    "pcFileSize": "105.7 MB",
-    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612162103/create2-para-zalith.zip",
+    "pcFileSize": "105.8 MB",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612171822/create2-para-zalith.zip",
     "fileName": "create2-para-zalith.zip",
-    "fileSize": "105.8 MB",
+    "fileSize": "105.9 MB",
     "tutorialTitle": "Como instalar o pacote",
     "tutorialVideoUrl": "https://raw.githubusercontent.com/gustavofss1/portal-servidor/main/uploads/videos/tutorial-pacote-1796834473748-screen_recording_20261209_133805.mov",
     "downloadLabel": "Baixar Pacote de Mundo",
     "description": "Conjunto completo pronto para jogar no servidor, reunindo a interface redesenhada do Bedrock UI e toda a linha industrial do Mod Energia com configurações já ajustadas para celular e PC.",
     "tutorialDescription": "Passo a passo rápido para importar o arquivo no Zalith Launcher 2 ou no Minecraft Java sem erro de versão.",
-    "updatedAt": "16/12/2026"
+    "updatedAt": "17/12/2026"
   },
   "news": {
     "bedrockUi": [
@@ -65,6 +65,14 @@
       }
     ],
     "modEnergia": [
+      {
+        "id": "rel-1797542563027-e",
+        "version": "0.99.0",
+        "date": "17/12/2026",
+        "title": "Novos motores de carro",
+        "summary": "Correções e melhorias.",
+        "bothMods": false
+      },
       {
         "id": "rel-1797465821015-e",
         "version": "0.93.0",
