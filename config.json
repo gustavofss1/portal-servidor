@@ -8,17 +8,17 @@
   },
   "worldPack": {
     "title": "Pacote de Mundo",
-    "version": "52",
+    "version": "53",
     "mcVersion": "Java 1.21.1",
-    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612190852/create2-para-zalith.zip",
+    "mobileDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612190934/create2-para-zalith.zip",
     "mobileFileName": "create2-para-zalith.zip",
-    "mobileFileSize": "106.3 MB",
-    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612190852/create2-para-zalith-mods-pc.zip",
+    "mobileFileSize": "106.4 MB",
+    "pcDownloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612190934/create2-para-zalith-mods-pc.zip",
     "pcFileName": "create2-para-zalith-mods-pc.zip",
     "pcFileSize": "106.2 MB",
-    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612190852/create2-para-zalith.zip",
+    "downloadUrl": "https://github.com/gustavofss1/portal-servidor/releases/download/pacote-202612190934/create2-para-zalith.zip",
     "fileName": "create2-para-zalith.zip",
-    "fileSize": "106.3 MB",
+    "fileSize": "106.4 MB",
     "tutorialTitle": "Como instalar o pacote",
     "tutorialVideoUrl": "https://raw.githubusercontent.com/gustavofss1/portal-servidor/main/uploads/videos/tutorial-pacote-1796834473748-screen_recording_20261209_133805.mov",
     "downloadLabel": "Baixar Pacote de Mundo",
@@ -65,6 +65,14 @@
       }
     ],
     "modEnergia": [
+      {
+        "id": "rel-1797683687694-e",
+        "version": "0.120.0",
+        "date": "19/12/2026",
+        "title": "helicoptero",
+        "summary": "Correções e melhorias.",
+        "bothMods": false
+      },
       {
         "id": "rel-1797681181710-e",
         "version": "0.119.5",
